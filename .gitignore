@@ -63,6 +63,3 @@ design-system/
 
 # Tệp khóa tạm của Microsoft Office (Word/Excel)
 ~$*
-
-# Cấu hình bộ nhớ đệm cục bộ
-.streamlit/
