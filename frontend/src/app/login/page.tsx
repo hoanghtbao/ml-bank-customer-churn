@@ -37,9 +37,9 @@ const PORTFOLIO_PROOFS = [
     sub: "€185,68M tiền gửi rủi ro",
   },
   {
-    value: "0,8669",
-    label: "ROC-AUC (XGBoost)",
-    sub: "Ngưỡng tối ưu T* = 0,45",
+    value: "0,8437",
+    label: "ROC-AUC Test (XGBoost)",
+    sub: "Val: 0,8702 • Ngưỡng T* = 0,45",
   },
   {
     value: "4 giờ",

@@ -36,43 +36,43 @@ Nhằm khắc phục triệt để hiện tượng rò rỉ dữ liệu và quá
 
 | Mô hình (Model) | Bộ Chuẩn hóa (Scaler) | Train Accuracy | Val Accuracy | Train F1 | Val F1 | Train ROC-AUC | Val ROC-AUC | Chẩn đoán Quá khớp (Overfitting Diagnosis) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **XGBoost** | **StandardScaler** | **0,8986** | **0,8640** | **0,7188** | **0,5968** | **0,9416** | **0,8702** | **Quán quân (Champion) — Khả năng tổng quát hóa xuất sắc** |
-| XGBoost | RobustScaler | 0,8986 | 0,8640 | 0,7188 | 0,5968 | 0,9416 | 0,8702 | Tương đương StandardScaler |
-| XGBoost | MinMaxScaler | 0,8986 | 0,8640 | 0,7188 | 0,5968 | 0,9416 | 0,8702 | Tương đương StandardScaler |
-| RandomForest | StandardScaler | 0,9174 | 0,8627 | 0,7634 | 0,5826 | 0,9576 | 0,8646 | Hiệu năng tốt, nhẹ hơn XGBoost |
-| RandomForest | RobustScaler | 0,9174 | 0,8627 | 0,7634 | 0,5826 | 0,9576 | 0,8646 | Không đổi (Tree invariant to monotonic scale) |
-| RandomForest | MinMaxScaler | 0,9174 | 0,8627 | 0,7634 | 0,5826 | 0,9576 | 0,8646 | Không đổi |
-| DecisionTree | StandardScaler | 0,8654 | 0,8520 | 0,6010 | 0,5597 | 0,8643 | 0,8322 | Đơn giản, độ phức tạp thấp, ít quá khớp |
-| DecisionTree | RobustScaler | 0,8654 | 0,8520 | 0,6010 | 0,5597 | 0,8643 | 0,8322 | Không đổi |
-| DecisionTree | MinMaxScaler | 0,8654 | 0,8520 | 0,6010 | 0,5597 | 0,8643 | 0,8322 | Không đổi |
-| LogisticRegression | StandardScaler | 0,8143 | 0,8120 | 0,3541 | 0,3533 | 0,7788 | 0,7818 | Dưới khớp (Underfitting) — Không nắm bắt được phi tuyến |
-| LogisticRegression | RobustScaler | 0,8141 | 0,8120 | 0,3524 | 0,3533 | 0,7788 | 0,7817 | Tương đương |
-| LogisticRegression | MinMaxScaler | 0,8144 | 0,8127 | 0,3562 | 0,3596 | 0,7789 | 0,7820 | Tương đương |
+| **XGBoost** | **StandardScaler** | **0,8934** | **0,8640** | **0,6784** | **0,5968** | **0,9373** | **0,8702** | **Quán quân (Champion) — Val AUC & Val F1 cao nhất, chênh lệch Train–Val nhỏ** |
+| XGBoost | RobustScaler | 0,8934 | 0,8640 | 0,6784 | 0,5968 | 0,9373 | 0,8702 | Tương đương StandardScaler (bất biến co giãn đơn điệu) |
+| XGBoost | MinMaxScaler | 0,8934 | 0,8640 | 0,6784 | 0,5968 | 0,9373 | 0,8702 | Tương đương StandardScaler (bất biến co giãn đơn điệu) |
+| RandomForest | RobustScaler | 0,8914 | 0,8647 | 0,6595 | 0,5866 | 0,9470 | 0,8694 | Á quân — Sát nút XGBoost nhưng Train–Val AUC rộng hơn |
+| RandomForest | StandardScaler | 0,8914 | 0,8653 | 0,6595 | 0,5894 | 0,9470 | 0,8692 | Hiệu năng tốt, thấp hơn XGBoost ở Val ROC-AUC & Val F1 |
+| RandomForest | MinMaxScaler | 0,8917 | 0,8660 | 0,6598 | 0,5890 | 0,9471 | 0,8687 | Tương đương StandardScaler trên họ mô hình cây |
+| LogisticRegression | MinMaxScaler | 0,8499 | 0,8547 | 0,5225 | 0,5622 | 0,8372 | 0,8505 | Tuyến tính ổn định, không quá khớp nhưng kém bắt quan hệ phi tuyến |
+| LogisticRegression | StandardScaler | 0,8496 | 0,8527 | 0,5267 | 0,5589 | 0,8377 | 0,8492 | Nền tảng tuyến tính (Baseline) — Hạn chế với tương tác phi tuyến |
+| LogisticRegression | RobustScaler | 0,8496 | 0,8533 | 0,5263 | 0,5618 | 0,8377 | 0,8491 | Tương đương StandardScaler trên mô hình tuyến tính |
+| DecisionTree | MinMaxScaler | 0,8630 | 0,8507 | 0,5508 | 0,5234 | 0,8516 | 0,8398 | Cây đơn dễ diễn giải nhưng độ phân tách xác suất thấp nhất |
+| DecisionTree | StandardScaler | 0,8631 | 0,8507 | 0,5515 | 0,5234 | 0,8496 | 0,8331 | Độ phức tạp thấp (`max_depth=6`), Val F1 thấp nhất trong 4 họ |
+| DecisionTree | RobustScaler | 0,8631 | 0,8507 | 0,5515 | 0,5234 | 0,8496 | 0,8331 | Tương đương StandardScaler trên cây quyết định đơn |
 
 > [!NOTE]
 > **Đánh giá Chẩn đoán Quá khớp:**  
-> Chênh lệch giữa Train AUC và Val AUC của mô hình quán quân `XGBoost` chỉ là **0,071** (0,941 vs 0,870), nằm hoàn toàn trong ngưỡng an toàn cho phép (< 0,10). Mô hình đã được tinh chỉnh độ sâu `max_depth=5` và tốc độ học `learning_rate=0.08` giúp ngăn chặn hiện tượng học vẹt dữ liệu.
+> Chênh lệch giữa Train AUC và Val AUC của mô hình quán quân `XGBoost` chỉ là **0,0671** (`0,9373` vs `0,8702`), nằm hoàn toàn trong ngưỡng an toàn cho phép (< 0,10). Mô hình đã được tinh chỉnh độ sâu `max_depth=5` và tốc độ học `learning_rate=0.05` giúp ngăn chặn hiện tượng học vẹt dữ liệu.
 
 ---
 
 ## 3. BẢNG TẦM QUAN TRỌNG ĐẶC TRƯNG (`df_if_values`)
 
-Bảng `df_if_values` phản ánh trọng số đóng góp của các đặc trưng trên các mô hình dạng cây, đồng thời ghi nhận nhãn `'Omitted'` đối với mô hình hồi quy logistic không có thuộc tính `feature_importances_`:
+Bảng `df_if_values` phản ánh trọng số đóng góp của các đặc trưng sau biến đổi trên các mô hình dạng cây, đồng thời ghi nhận nhãn `'Omitted'` đối với mô hình hồi quy logistic không có thuộc tính `feature_importances_`:
 
-| Đặc trưng (Feature Transformed) | XGBoost Importance | RandomForest Importance | DecisionTree Importance | LogisticRegression |
+| Đặc trưng sau biến đổi (Feature Transformed) | XGBoost Importance | RandomForest Importance | DecisionTree Importance | LogisticRegression |
 | :--- | :---: | :---: | :---: | :---: |
-| `Product_Holding_Risk_Tier_Optimal` | **0,2845** | **0,1420** | **0,3150** | *Omitted* |
-| `Age` | **0,1523** | **0,2104** | **0,2841** | *Omitted* |
-| `NumOfProducts` | **0,1384** | **0,1652** | **0,1982** | *Omitted* |
-| `Product_Holding_Risk_Tier_Moderate_Risk` | **0,0892** | **0,0541** | **0,0612** | *Omitted* |
-| `Geography_Germany` | **0,0765** | **0,0618** | **0,0425** | *Omitted* |
-| `IsActiveMember` | **0,0641** | **0,0589** | **0,0381** | *Omitted* |
-| `Engagement_Score` | **0,0512** | **0,0475** | **0,0210** | *Omitted* |
-| `Balance` | **0,0345** | **0,0812** | **0,0154** | *Omitted* |
-| `Age_Lifecycle_Stage_51-60` | **0,0312** | **0,0284** | **0,0125** | *Omitted* |
-| `Gender_Male` | **0,0245** | **0,0215** | **0,0089** | *Omitted* |
-| `Balance_To_Salary_Ratio` | **0,0189** | **0,0412** | **0,0031** | *Omitted* |
-| `IsZeroBalance` | **0,0152** | **0,0189** | **0,0000** | *Omitted* |
+| `num__NumOfProducts` | **0,1496** | **0,1111** | **0,2205** | *Omitted* |
+| `cat__Product_Holding_Risk_Tier_Optimal` | **0,1492** | **0,0752** | **0,0235** | *Omitted* |
+| `num__Engagement_Score` | **0,1275** | **0,0583** | **0,1977** | *Omitted* |
+| `num__Age` | **0,1139** | **0,1861** | **0,3611** | *Omitted* |
+| `cat__Geography_Germany` | **0,0719** | **0,0398** | **0,0688** | *Omitted* |
+| `num__IsActiveMember` | **0,0571** | **0,0372** | **0,0011** | *Omitted* |
+| `num__Balance` | **0,0360** | **0,0597** | **0,0655** | *Omitted* |
+| `cat__Age_Lifecycle_Stage_51-60` | **0,0321** | **0,0589** | **0,0000** | *Omitted* |
+| `cat__Gender_Male` | **0,0266** | **0,0101** | **0,0029** | *Omitted* |
+| `num__Balance_To_Salary_Ratio` | **0,0264** | **0,0469** | **0,0283** | *Omitted* |
+| `cat__Geography_Spain` | **0,0227** | **0,0059** | **0,0000** | *Omitted* |
+| `num__Point_Earned` | **0,0198** | **0,0470** | **0,0035** | *Omitted* |
 
 ---
 
@@ -107,7 +107,7 @@ Ngưỡng mặc định $T = 0,50$ thường không tối ưu trong ngân hàng 
 
 Tập dữ liệu 1.500 khách hàng tại `data/processed/test.csv` được đánh giá duy nhất một lần bằng mô hình Champion (`XGBoost_StandardScaler`) tại ngưỡng $T^* = 0,45$:
 
-### 6.1. Bảng Ma trận Nhầm lẫn (Confusion Matrix) trên 1,500 Khách hàng Test:
+### 6.1. Bảng Ma trận Nhầm lẫn (Confusion Matrix) trên 1.500 Khách hàng Test:
 * **True Negatives (TN):** **1.103** khách hàng (Dự báo đúng khách hàng ở lại).
 * **False Positives (FP):** **92** khách hàng (Khách hàng ở lại nhưng nhận thông báo chăm sóc giữ chân — Tỷ lệ báo động giả thấp: 7,7%).
 * **False Negatives (FN):** **138** khách hàng (Khách hàng rời bỏ bị bỏ sót).
@@ -117,16 +117,16 @@ Tập dữ liệu 1.500 khách hàng tại `data/processed/test.csv` được đ
 
 | Decile (Phân vị Rủi ro) | Số Khách hàng | Số Khách Rời bỏ | Tỷ lệ Rời bỏ Decile (%) | Tích lũy Khách Rời bỏ | Tích lũy % Rời bỏ Bắt được (Gain %) | Hệ số Nâng (Cumulative Lift) |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Decile 1 (Top 10% Nguy hiểm nhất)** | **150** | **121** | **80,67%** | **121** | **39,67%** | **3.97x** |
-| **Decile 2 (Top 20%)** | **150** | **61** | **40,67%** | **182** | **59,67%** | **2.98x** |
-| **Decile 3 (Top 30%)** | **150** | **39** | **26,00%** | **221** | **72,46%** | **2.42x** |
-| **Decile 4 (Top 40%)** | **150** | **25** | **16,67%** | **246** | **80,66%** | **2.02x** |
-| **Decile 5 (Top 50%)** | **150** | **20** | **13,33%** | **266** | **87,21%** | **1.74x** |
-| **Decile 6** | 150 | 12 | 8,00% | 278 | 91,15% | 1.52x |
-| **Decile 7** | 150 | 11 | 7,33% | 289 | 94,75% | 1.35x |
-| **Decile 8** | 150 | 7 | 4,67% | 296 | 97,05% | 1.21x |
-| **Decile 9** | 150 | 4 | 2,67% | 300 | 98,36% | 1.09x |
-| **Decile 10 (An toàn nhất)** | 150 | 5 | 3,33% | 305 | 100,00% | 1.00x |
+| **Decile 1 (Top 10% Nguy hiểm nhất)** | **150** | **121** | **80,67%** | **121** | **39,67%** | **3,97x** |
+| **Decile 2 (Top 20%)** | **150** | **61** | **40,67%** | **182** | **59,67%** | **2,98x** |
+| **Decile 3 (Top 30%)** | **150** | **39** | **26,00%** | **221** | **72,46%** | **2,42x** |
+| **Decile 4 (Top 40%)** | **150** | **25** | **16,67%** | **246** | **80,66%** | **2,02x** |
+| **Decile 5 (Top 50%)** | **150** | **20** | **13,33%** | **266** | **87,21%** | **1,74x** |
+| **Decile 6** | 150 | 12 | 8,00% | 278 | 91,15% | 1,52x |
+| **Decile 7** | 150 | 11 | 7,33% | 289 | 94,75% | 1,35x |
+| **Decile 8** | 150 | 7 | 4,67% | 296 | 97,05% | 1,21x |
+| **Decile 9** | 150 | 4 | 2,67% | 300 | 98,36% | 1,09x |
+| **Decile 10 (An toàn nhất)** | 150 | 5 | 3,33% | 305 | 100,00% | 1,00x |
 
 > [!TIP]
 > **Ý nghĩa Ứng dụng Thực chiến:**  

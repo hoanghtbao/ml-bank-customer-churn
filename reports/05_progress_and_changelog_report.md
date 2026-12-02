@@ -1,8 +1,8 @@
 # BÁO CÁO TIẾN ĐỘ TỔNG THỂ & NHẬT KÝ CÁC THAY ĐỔI SO VỚI KẾ HOẠCH DỰ ÁN (PROGRESS & CHANGELOG REPORT)
 
 * **Dự án:** Hệ thống Cảnh báo Sớm Rời bỏ & Tư vấn Giữ chân Khách hàng Ngân hàng Bán lẻ (*BB Bank Customer Churn Early-Warning & Retention DSS*)
-* **Ngày cập nhật:** 19/11/2026
-* **Trạng thái tổng thể:** **Hoàn thành 100% (8/8 Giai đoạn + Các hạng mục nâng cấp mở rộng)**
+* **Ngày cập nhật:** 03/12/2026
+* **Trạng thái tổng thể:** **Hoàn thành 100% (8/8 Giai đoạn + 24 hạng mục nâng cấp mở rộng)**
 * **Quy tắc quản trị:** Mọi chỉnh sửa, nâng cấp hoặc điều chỉnh kiến trúc so với bản Kế hoạch gốc (`PROJECT_PLAN_BANK_CUSTOMER_CHURN.md`) đều được ghi nhận minh bạch tại báo cáo này để phục vụ tra cứu, bảo trì và bảo vệ đồ án.
 
 ---
@@ -18,7 +18,7 @@
 | **Giai đoạn 4** | Kỹ thuật Đặc trưng Nghiệp vụ (Feature Engineering) & Chia 3 tập Phân tầng (`70% Train / 15% Val / 15% Test`) | ✅ **100%** | `src/preprocessing/feature_engineering.py`, `data/processed/{train,val,test,full_engineered}.csv` |
 | **Giai đoạn 5** | Huấn luyện 12 Tổ hợp (`4 Models × 3 Scalers`), 4 Kịch bản Ablation, Tối ưu Ngưỡng $T^*$, Bootstrap CI, Decile Lift & Giải thích SHAP | ✅ **100%** | `src/modeling/{train,evaluate,shap_explain}.py`, `models/churn_early_warning_pipeline.joblib`, `reports/03_model_evaluation_report.md`, `fig_14` $\rightarrow$ `fig_16` |
 | **Giai đoạn 6** | Phân tích Đề xuất (Prescriptive Analytics): Ma trận 4 Quadrants, Động cơ Next-Best-Action, Kịch bản RM & Mô hình Tiered ROI | ✅ **100%** | `src/business/{segmentation,retention_advisor}.py`, `reports/04_business_strategy_playbook.md`, `fig_17` $\rightarrow$ `fig_18` |
-| **Giai đoạn 7** | Triển khai Phần mềm Web Hỗ trợ Ra Quyết định (DSS GUI), Tích hợp Bản đồ GIS, Lưới Excel & Kiểm thử Tự động Toàn diện | ✅ **100%** | `api/`, `frontend/`, `Project_Source_Code.ipynb`, `tests/` (47/47 tests PASS) |
+| **Giai đoạn 7** | Triển khai Phần mềm Web Hỗ trợ Ra Quyết định (DSS GUI), Tích hợp Cổng Đăng nhập Nội bộ, Bản đồ GIS, Lưới Excel, Đối chuẩn 12 Mô hình & Kiểm thử Tự động Toàn diện | ✅ **100%** | `api/`, `frontend/`, `Project_Source_Code.ipynb`, `tests/` (51/51 tests PASS) |
 
 ---
 
@@ -209,7 +209,42 @@ Trong quá trình triển khai thực tế và tối ưu hóa hệ thống theo 
 * **Thay đổi đã thực hiện:**
   * Chuẩn hóa khổ A4 (`21 × 29,7 cm`), lề trái `3,5 cm`, các lề còn lại `2,5 cm`, Header/Footer `1,0 cm`; nội dung **`Times New Roman 13 pt`** giãn dòng `1,2`, `Before 6 pt / After 0 pt`, thụt lề đầu dòng `1,0 cm`, căn đều hai bên.
   * Tổ chức 4 Chương chuẩn ĐH Đông Á (`CHƯƠNG 1`–`CHƯƠNG 4`, mỗi chương sang trang mới, đề mục `14 pt` phân cấp 4 tầng không dấu chấm/hai chấm cuối), bổ sung **Danh mục từ viết tắt (23 thuật ngữ)**, **Danh sách bảng tự động (15 bảng)**, **Danh sách hình tự động (19 hình)** và **Tài liệu tham khảo chuẩn IEEE (`[1]`–`[7]`)**.
-  * Áp dụng quy tắc đánh số trang chuẩn QĐ 149 (**không đánh số trang** ở Bìa, Lời cảm ơn, Mục lục, Danh mục viết tắt, Danh sách bảng/hình và Tài liệu tham khảo; **đánh số Á-rập `1`–`39` căn giữa cuối trang cỡ `13 pt` bắt đầu từ `CHƯƠNG 1`**, tổng cộng **48 trang**), định dạng toàn bộ 15 bảng theo chuẩn **`3-lines table format`** (tiêu đề `Bảng X.Y` phía trên, số liệu `vi-VN` dấu phẩy thập phân/dấu chấm hàng ngàn), tiêu đề `Hình X.Y` phía dưới và công thức toán học căn giữa đánh số `(2.1)`–`(4.1)`.
+  * Áp dụng quy tắc đánh số trang chuẩn QĐ 149 (**không đánh số trang** ở Bìa, Lời cảm ơn, Mục lục, Danh mục viết tắt, Danh sách bảng/hình và Tài liệu tham khảo; **đánh số Á-rập căn giữa cuối trang cỡ `13 pt` bắt đầu từ `CHƯƠNG 1`**), định dạng toàn bộ 15 bảng theo chuẩn **`3-lines table format`** (tiêu đề `Bảng X.Y` phía trên, số liệu `vi-VN` dấu phẩy thập phân/dấu chấm hàng ngàn), tiêu đề `Hình X.Y` phía dưới và công thức toán học căn giữa đánh số `(2.1)`–`(4.1)`.
+
+### Thay đổi 20: Bổ Sung Cổng Đăng Nhập Nội Bộ Độc Quyền (`bbbank@gmail.com`) & Mở Rộng Kiểm Thử Lên 51 Tests (26/11/2026)
+
+* **Yêu cầu bảo mật hệ thống DSS ngân hàng:**
+  * Bảo vệ toàn bộ các trang nghiệp vụ (`/`, `/dashboard`, `/advisor`, `/batch`, `/strategy`, `/governance`) bằng cơ chế xác thực độc quyền cho tài khoản nội bộ `bbbank@gmail.com`.
+* **Thay đổi đã thực hiện:**
+  * Xây dựng router xác thực ký số HMAC-SHA256 tại [api/routes/auth.py](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/api/routes/auth.py) (`/api/auth/login`, `/api/auth/me`, `/api/auth/logout`), lớp chặn truy cập biên mạng Next.js 16 [frontend/src/proxy.ts](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/frontend/src/proxy.ts), bộ xác thực [frontend/src/lib/auth.ts](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/frontend/src/lib/auth.ts), 3 Route Handlers `frontend/src/app/api/auth/{login,session,logout}/route.ts` dùng `HttpOnly` cookie, giao diện đăng nhập [frontend/src/app/login/page.tsx](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/frontend/src/app/login/page.tsx) và nút đăng xuất trên `Sidebar` & `TopNavbar`.
+  * Chuẩn hóa tên tài khoản hiển thị trên Web thành **`Ngân hàng BBBank`** và bổ sung kiểm thử xác thực vào `tests/test_api_endpoints.py` (nâng tổng số bài kiểm thử toàn dự án lên **51/51 tests**).
+
+### Thay đổi 21: Khắc Phục Lỗi Tái Sử Dụng Bản Đồ Leaflet Trên React 19 & Nâng Cấp Thẻ Biểu Đồ 3 Mục Đóng/Mở (27/11/2026)
+
+* **Vấn đề phát hiện khi chuyển trang trong Next.js 16 / React 19 StrictMode:**
+  * `<MapContainer>` của `react-leaflet` có thể gây lỗi `Map container is being reused` khi người dùng chuyển qua lại giữa `/` và các trang khác; đồng thời các thẻ giải thích biểu đồ hiển thị cố định chiếm nhiều chiều cao.
+* **Thay đổi đã thực hiện:**
+  * Viết lại [LeafletMapInner.tsx](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/frontend/src/components/LeafletMapInner.tsx) bằng vòng đời `L.map()` chủ động kèm dọn dẹp `_leaflet_id` sạch sẽ khi unmount.
+  * Nâng cấp [chartCatalog.ts](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/frontend/src/lib/chartCatalog.ts) và [FigureGallery.tsx](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/frontend/src/components/FigureGallery.tsx) cho toàn bộ 18 biểu đồ thành bố cục 3 mục đóng/mở linh hoạt (**Biểu đồ** $\rightarrow$ **Giải thích biểu đồ** $\rightarrow$ **Ý nghĩa và chiến lược BB Bank**) mô tả chính xác từng biểu đồ con (`Trái / Giữa / Phải`).
+
+### Thay đổi 22: Bổ Sung Biểu Đồ & Bảng Tương Tác So Sánh 12 Tổ Hợp Mô Hình × Bộ Chuẩn Hóa Tại `/governance` (28/11/2026)
+
+* **Nhu cầu trực quan hóa phần chọn mô hình Quán quân:**
+  * Giúp người xem đối chiếu trực tiếp lý do chọn `XGBoost + StandardScaler` trên 12 tổ hợp (`4 thuật toán × 3 bộ chuẩn hóa`) ngay trên Web mà không cần mở Notebook.
+* **Thay đổi đã thực hiện:**
+  * Bổ sung mảng `model_comparison` (12 dòng `df_result` đầy đủ chỉ số Train/Val) trong [api/routes/governance.py](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/api/routes/governance.py) và xây dựng biểu đồ cột nhóm Recharts (chuyển đổi trực tiếp `ROC-AUC`, `F1-Score`, `Accuracy`) kèm bảng chi tiết 12 tổ hợp đóng/mở tại [frontend/src/app/governance/page.tsx](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/frontend/src/app/governance/page.tsx).
+
+### Thay đổi 23: Chuyển Đổi 100% Chú Thích Mã Nguồn Sang Tiếng Việt Chuẩn Kỹ Thuật (29/11/2026)
+
+* **Thay đổi đã thực hiện:**
+  * Chuyển đổi toàn bộ chú thích tiếng Anh sang tiếng Việt rõ ràng trên **33 tệp Python** (`src/`, `api/`, `tests/`, `run_fullstack.py` — dùng thống nhất chú thích `# ...` màu xanh lá, `0` docstring `"""..."""`), **26 tệp Frontend** (`frontend/src/**/*.{ts,tsx,css}`) và toàn bộ [Project_Source_Code.ipynb](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/Project_Source_Code.ipynb), đạt **0 chú thích tiếng Anh** trên toàn kho mã nguồn.
+
+### Thay đổi 24: Dọn Sạch Kho GitHub Đóng Gói ZIP Nộp Bài & Tổng Đồng Bộ Số Liệu Báo Cáo (03/12/2026)
+
+* **Thay đổi đã thực hiện:**
+  * Gỡ khỏi Git và chặn vĩnh viễn trong [.gitignore](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/.gitignore) các tệp/thư mục công cụ hỗ trợ AI (`.agents/`, `design-system/`, `frontend/AGENTS.md`, `~$*`, `.streamlit/`), giữ lại đúng **124 tệp dự án sạch** trên GitHub.
+  * Bổ sung 5 tệp CSV đã xử lý (`data/interim/`, `data/processed/`) lên GitHub để bản ZIP tải về có thể chạy ngay Web App và kiểm thử mà không gặp lỗi thiếu tệp.
+  * Tổng kiểm toán và đồng bộ tuyệt đối các con số trên toàn bộ báo cáo & giao diện: cập nhật `ROC-AUC Test = 0,8437` (`Val = 0,8702`) trên `login/page.tsx`, cập nhật bảng `df_result` & `df_if_values` trong `reports/03_model_evaluation_report.md` khớp 100% với Notebook và Word, đồng bộ `51/51 tests` trong `Project_Report_BB_Bank_Coding.docx`, `PROJECT_PLAN_BANK_CUSTOMER_CHURN.md` và `reports/05_progress_and_changelog_report.md`.
 
 ---
 

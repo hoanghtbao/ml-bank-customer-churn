@@ -160,7 +160,6 @@ Bank_Customer_Churn/
 │       ├── components/                       # AppShell, Sidebar, TopNavbar, PageHeader, ApiStatusState, GIS Map, FigureGallery
 │       └── lib/                              # api.ts, auth.ts, chartCatalog.ts, formatters.ts (vi-VN), mapBranchesData.ts
 │
-├── design-system/                            # Chuẩn thiết kế UI/UX Pro Max (bb-bank-churn-dss/MASTER.md)
 ├── models/                                   # churn_early_warning_pipeline.joblib & model_metadata.json
 ├── reports/
 │   ├── figures/                              # 18 biểu đồ chuẩn xuất bản 300 DPI (fig_01..fig_18.png)
@@ -518,7 +517,7 @@ Khắc phục hạn chế của mô hình ROI phẳng (không áp dụng một m
 - [x] **Giai đoạn 4:** Domain Feature Engineering (6 biến tường minh, an toàn với `Tenure = 0` + `categorize_age`) & Chia 3 tập `Train / Validation / Test` + Pipeline chống Leakage.
 - [x] **Giai đoạn 5:** Predictive Analytics – Huấn luyện ML (4 Kịch bản Ablation `A, A1, A2, B`), Chọn ngưỡng `T*` trên Validation/OOF, Báo cáo Test kèm **95% Bootstrap CI**, **Decile Gain/Lift** & **SHAP**.
 - [x] **Giai đoạn 6:** Prescriptive Analytics – Phân khúc **Predicted Risk x Balance Value**, Chiến lược Giữ chân tuân thủ Fairness & Mô phỏng **Tiered ROI**.
-- [x] **Giai đoạn 7:** Xây dựng Phần mềm Tư vấn & Dự đoán trên Web App (Đã nâng cấp từ Streamlit lên **Next.js 16 + Tailwind CSS + React-Leaflet + FastAPI**) + Kiểm thử tự động (`47/47 pytest PASSED`) & Hoàn thiện Báo cáo/Notebook tổng hợp.
+- [x] **Giai đoạn 7:** Xây dựng Phần mềm Tư vấn & Dự đoán trên Web App (Đã nâng cấp từ Streamlit lên **Next.js 16 + Tailwind CSS + React-Leaflet + FastAPI** kèm cổng đăng nhập độc quyền & biểu đồ so sánh 12 mô hình) + Kiểm thử tự động (`51/51 pytest PASSED`) & Hoàn thiện Báo cáo/Notebook tổng hợp.
 
 ---
 
@@ -565,6 +564,16 @@ Khắc phục hạn chế của mô hình ROI phẳng (không áp dụng một m
 18. **Biên Soạn Báo Cáo Word Kỹ Thuật Kèm Mã Nguồn (`Project_Report_BB_Bank_Coding.docx`) (24/11/2026):**
     * Xuất tệp báo cáo Word chuẩn A4 (Mục lục tự động, 45 ô code Python tô màu cú pháp, toàn bộ bảng số liệu thật và 19 biểu đồ độ phân giải cao).
 19. **Chuẩn Hóa Báo Cáo Word Theo Quyết Định 149/QĐ-ĐHĐA (25/11/2026):**
-    * Chuyển đổi toàn bộ `Project_Report_BB_Bank_Coding.docx` sang chuẩn ĐH Đông Á (**48 trang A4**, lề trái `3,5 cm`, `Times New Roman 13/14 pt`, 4 Chương chuẩn đề mục không dấu chấm cuối, tự động cập nhật `Mục lục` + `Danh mục từ viết tắt` + `Danh sách bảng` + `Danh sách hình`, bảng `3-lines format` số liệu `vi-VN`, công thức đánh số `(2.1)`–`(4.1)`, đánh số trang `1`–`39` căn giữa từ `CHƯƠNG 1` và `Tài liệu tham khảo` chuẩn IEEE).
+    * Chuyển đổi toàn bộ `Project_Report_BB_Bank_Coding.docx` sang chuẩn ĐH Đông Á (**51 trang A4**, lề trái `3,5 cm`, `Times New Roman 13/14 pt`, 4 Chương chuẩn đề mục không dấu chấm cuối, tự động cập nhật `Mục lục` + `Danh mục từ viết tắt` + `Danh sách bảng` + `Danh sách hình`, bảng `3-lines format` số liệu `vi-VN`, công thức đánh số `(2.1)`–`(4.1)`, đánh số trang căn giữa từ `CHƯƠNG 1` và `Tài liệu tham khảo` chuẩn IEEE).
+20. **Bổ Sung Cổng Đăng Nhập Nội Bộ Độc Quyền (`bbbank@gmail.com`) & Mở Rộng Kiểm Thử Lên 51 Tests (26/11/2026):**
+    * Xây dựng luồng xác thực HMAC-SHA256 + `HttpOnly` Cookie (`api/routes/auth.py`, `frontend/src/proxy.ts`, `frontend/src/lib/auth.ts`, `frontend/src/app/api/auth/{login,session,logout}/route.ts`, `frontend/src/app/login/page.tsx`) kèm nút đăng xuất trên `Sidebar` & `TopNavbar`; chuẩn hóa tên tài khoản vận hành thành **`Ngân hàng BBBank`** và nâng bộ kiểm thử tự động lên **51/51 test cases**.
+21. **Khắc Phục Lỗi Tái Sử Dụng Bản Đồ Leaflet Trên React 19 & Nâng Cấp Thẻ Biểu Đồ 3 Mục Đóng/Mở (27/11/2026):**
+    * Viết lại `LeafletMapInner.tsx` theo vòng đời `L.map()` chủ động để loại bỏ hoàn toàn lỗi `Map container is being reused` trên React 19 StrictMode; nâng cấp 18 biểu đồ trong `chartCatalog.ts` & `FigureGallery.tsx` thành 3 khối đóng/mở rõ ràng (**Biểu đồ** $\rightarrow$ **Giải thích biểu đồ** $\rightarrow$ **Ý nghĩa và chiến lược BB Bank**).
+22. **Tích Hợp Biểu Đồ & Bảng Tương Tác So Sánh 12 Tổ Hợp Mô Hình × Bộ Chuẩn Hóa Tại `/governance` (28/11/2026):**
+    * Bổ sung mảng `model_comparison` (12 tổ hợp từ `df_result`) trong `api/routes/governance.py` và hiển thị biểu đồ cột nhóm Recharts (chuyển đổi trực tiếp giữa `ROC-AUC`, `F1-Score`, `Accuracy`) kèm bảng chi tiết 12 dòng tại `frontend/src/app/governance/page.tsx`.
+23. **Việt Hóa 100% Chú Thích Mã Nguồn Toàn Dự Án (29/11/2026):**
+    * Chuyển đổi toàn bộ chú thích trên 33 tệp Python (`src/`, `api/`, `tests/`, `run_fullstack.py` dùng định dạng `#` xanh lá, `0` docstring `"""..."""`), 26 tệp Frontend (`frontend/src/**/*.{ts,tsx,css}`) và `Project_Source_Code.ipynb` sang tiếng Việt kỹ thuật ngân hàng rõ ràng.
+24. **Chuẩn Hóa Kho GitHub Sạch Đóng Gói ZIP Nộp Bài & Đồng Bộ Toàn Bộ Số Liệu Báo Cáo (03/12/2026):**
+    * Loại trừ khỏi Git các thư mục/tệp công cụ hỗ trợ AI (`.agents/`, `design-system/`, `frontend/AGENTS.md`, `~$*`, `.streamlit/`), bổ sung đầy đủ `data/interim/` & `data/processed/` vào GitHub để bản ZIP tải về chạy trực tiếp không lỗi, đồng thời đồng bộ 100% số liệu `df_result`, `df_if_values`, `ROC-AUC = 0,8437` và `51/51 tests` trên toàn bộ báo cáo & giao diện Web.
 
 

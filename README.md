@@ -39,7 +39,6 @@ Bank_Customer_Churn/
 │       ├── app/                     # 7 trang (/login, /, /dashboard, /advisor, /batch, /strategy, /governance) + api/auth/
 │       ├── components/              # AppShell (Auth + Light/Dark), Sidebar, TopNavbar (Ctrl+K), GIS Map, FigureGallery...
 │       └── lib/                     # api.ts, auth.ts, formatters.ts (vi-VN), chartCatalog.ts, mapBranchesData.ts
-├── design-system/                   # Chuẩn giao diện Fintech UI/UX Pro Max (MASTER.md)
 ├── data/
 │   ├── raw/                         # Dữ liệu gốc bất biến (Customer-Churn-Records.csv)
 │   ├── interim/                     # Dữ liệu sạch kỹ thuật (churn_technical_cleaned.csv — 19 cột)
