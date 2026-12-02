@@ -20,7 +20,7 @@
   }
 }
 
-/* Custom Scrollbar */
+/* Thanh cuộn tùy chỉnh cho giao diện Sáng & Tối */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -46,18 +46,18 @@
   background: #475569;
 }
 
-/* Tabular numbers for FinTech precision */
+/* Chữ số thẳng cột chuẩn tài chính (tabular-nums) */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Range Input Styling for Simulators */
+/* Kiểu dáng thanh trượt cho bộ mô phỏng ROI & What-If */
 input[type="range"] {
   accent-color: #2563eb;
   cursor: pointer;
 }
 
-/* Telemetry Laser & Radar Animation */
+/* Hiệu ứng chuyển động đường kết nối bản đồ 3 quốc gia */
 @keyframes dashFlow {
   from {
     stroke-dashoffset: 40;
@@ -78,7 +78,7 @@ input[type="range"] {
   }
 }
 
-/* Leaflet Custom Glowing Markers & Theme-Aware Popups */
+/* Điểm đánh dấu phát sáng và hộp thoại bản đồ Leaflet tự thích ứng Sáng/Tối */
 .custom-glowing-marker {
   background: transparent !important;
   border: none !important;

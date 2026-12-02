@@ -1,5 +1,1 @@
-"""
-Business Prescriptive Analytics module for Bank Customer Churn project.
-Contains customer segmentation (4 Quadrants), Next-Best-Action (NBA) engine,
-dynamic call script generator, and tiered ROI calculator.
-"""
+# Gói Business: phân khúc 4 góc phần tư, tư vấn giữ chân, tính Tiered ROI và xuất tệp Excel (.xlsx).

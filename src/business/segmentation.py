@@ -1,14 +1,11 @@
-"""
-Customer Value-Risk Segmentation Module (4 Quadrants Matrix).
-Roleplay: BB Bank.
-Standard: Gartner Prescriptive Analytics — Value vs Risk Prioritization.
-"""
+# Module phân khúc khách hàng theo Ma trận 4 Góc phần tư Q1–Q4 (Giá trị tiền gửi x Xác suất rủi ro).
 
 from typing import Dict, Any
 import pandas as pd
 import numpy as np
 
 
+# Hàm gắn nhãn 4 phân khúc Q1_VIP_At_Risk, Q2_Standard_At_Risk, Q3_VIP_Loyal, Q4_Standard_Loyal theo ngưỡng 80.000 EUR và T* = 0.45
 def assign_four_quadrants(
     df: pd.DataFrame,
     prob_col: str = 'Predicted_Probability',
@@ -16,31 +13,6 @@ def assign_four_quadrants(
     risk_threshold: float = 0.45,
     high_value_threshold: float = 80000.0
 ) -> pd.DataFrame:
-    """
-    Classifies customers into the 4 Quadrants Matrix:
-    - Q1_VIP_At_Risk: High Value (Balance >= 80,000 EUR) & High Risk (Prob >= T*)
-    - Q2_Standard_At_Risk: Low Value (Balance < 80,000 EUR) & High Risk (Prob >= T*)
-    - Q3_VIP_Loyal: High Value (Balance >= 80,000 EUR) & Low Risk (Prob < T*)
-    - Q4_Standard_Loyal: Low Value (Balance < 80,000 EUR) & Low Risk (Prob < T*)
-
-    Parameters
-    ----------
-    df : pd.DataFrame
-        Input scored customer dataframe.
-    prob_col : str, optional
-        Predicted churn probability column name, default 'Predicted_Probability'.
-    balance_col : str, optional
-        Deposit balance column name, default 'Balance'.
-    risk_threshold : float, optional
-        Threshold separating high risk from low risk, default 0.45.
-    high_value_threshold : float, optional
-        Deposit threshold separating VIP from Standard, default 80000.0 EUR.
-
-    Returns
-    -------
-    pd.DataFrame
-        DataFrame with Value_Tier, Risk_Tier_Binary, and Quadrant columns.
-    """
     df_out = df.copy()
 
     if prob_col not in df_out.columns:
@@ -71,15 +43,13 @@ def assign_four_quadrants(
     return df_out
 
 
+# Hàm tạo bảng tổng hợp KPI (số khách hàng, tổng tiền gửi, rủi ro trung bình) cho 4 nhóm Q1–Q4
 def get_quadrant_summary(
     df_quadrants: pd.DataFrame,
     balance_col: str = 'Balance',
     prob_col: str = 'Predicted_Probability',
     target_col: str = 'Exited'
 ) -> pd.DataFrame:
-    """
-    Generates an executive KPI summary table for the 4 Quadrants.
-    """
     total_customers = len(df_quadrants)
     total_balance_bank = df_quadrants[balance_col].sum()
 
@@ -99,7 +69,7 @@ def get_quadrant_summary(
         pct_bal = (tot_bal / total_balance_bank) * 100.0 if total_balance_bank > 0 else 0.0
         mean_bal = q_df[balance_col].mean() if count > 0 else 0.0
         avg_risk = q_df[prob_col].mean() * 100.0 if count > 0 else 0.0
-        
+
         actual_churn = 0.0
         if target_col in q_df.columns:
             actual_churn = q_df[target_col].mean() * 100.0

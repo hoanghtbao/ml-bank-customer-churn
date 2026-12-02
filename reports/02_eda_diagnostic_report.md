@@ -198,7 +198,7 @@ Mỗi phát hiện bên dưới được trình bày theo cấu trúc chuẩn m�
   * Điều này chứng minh hành vi rời bỏ tại BB Bank không chịu ảnh hưởng bởi mức lương hay uy tín tín dụng, mà chịu tác động trực tiếp bởi **Tuổi tác, Sản phẩm, Chi nhánh Quốc gia và Trạng thái tương tác**.
 
 * **4. Tác động Mô hình hóa & Kiến trúc Pipeline:**
-  * Việc áp dụng thuật toán chọn đặc trưng tự động `SelectKBest(f_classif)` trong Scikit-learn Pipeline (tương ứng với phong cách của Notebook mẫu) sẽ giúp loại bỏ các biến nhiễu này, ngăn chặn hiện tượng quá khớp (Overfitting) và tăng cường độ vững cáp khi triển khai thực tế.
+  * Việc áp dụng thuật toán chọn đặc trưng tự động `SelectKBest(f_classif)` trong Scikit-learn Pipeline sẽ giúp loại bỏ các biến nhiễu này, ngăn chặn hiện tượng quá khớp (Overfitting) và tăng cường độ vững chắc khi triển khai thực tế.
 
 * **5. Hạn chế & Giả định:**
   * IV tính trên biến liên tục phụ thuộc vào số lượng phân khoảng (Quantile Bins = 5). Kết quả xếp hạng giữ nguyên tính nhất quán ngay cả khi thay đổi số khoảng từ 4 đến 10.

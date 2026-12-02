@@ -1,7 +1,7 @@
-"""
-BB Bank Customer Churn DSS - FastAPI Server.
-Provides high-performance, asynchronous REST APIs for Next.js Web Frontend.
-"""
+# ==============================================================================
+# MÁY CHỦ BACKEND FASTAPI — HỆ THỐNG HỖ TRỢ RA QUYẾT ĐỊNH CHURN BB BANK
+# Cung cấp các REST API hiệu năng cao cho giao diện Web Next.js.
+# ==============================================================================
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -13,7 +13,7 @@ PROJECT_ROOT = os.path.abspath(os.path.join(CURRENT_DIR, '..'))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
-from api.routes import predict, dashboard, strategy, governance, batch
+from api.routes import auth, predict, dashboard, strategy, governance, batch
 
 app = FastAPI(
     title="BB Bank - Churn DSS API",
@@ -21,7 +21,7 @@ app = FastAPI(
     version="2.4.0"
 )
 
-# Enable CORS for Next.js development server
+# Bật CORS cho phép giao diện Next.js (cổng 3000) gọi API backend
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000", "http://127.0.0.1:3000", "*"],
@@ -30,7 +30,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Mount modular routers
+# Gắn các nhóm đường dẫn (router) theo từng phân hệ chức năng
+app.include_router(auth.router)
 app.include_router(dashboard.router)
 app.include_router(predict.router)
 app.include_router(batch.router)
@@ -38,10 +39,10 @@ app.include_router(strategy.router)
 app.include_router(governance.router)
 
 
+# Kiểm tra trạng thái hoạt động của máy chủ API và mô hình ML
 @app.get("/health")
 @app.get("/api/health")
 def health_check():
-    """Health check endpoint."""
     return {
         "status": "healthy",
         "system": "BB Bank Churn DSS",

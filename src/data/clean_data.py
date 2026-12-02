@@ -1,8 +1,4 @@
-"""
-Module: src.data.clean_data
-Description: Technical data cleansing, schema standardization,
-character encoding sanitization, and domain range validation.
-"""
+# Module làm sạch kỹ thuật, chuẩn hóa lược đồ cột, xử lý lỗi font họ tên và kiểm toán miền giá trị.
 
 import os
 from typing import Dict, List, Tuple
@@ -17,43 +13,28 @@ from src.data.load_data import (
 
 INTERIM_DATA_PATH = os.path.join("data", "interim", "churn_technical_cleaned.csv")
 
-# Expected domain valid sets and boundaries
+# Tập giá trị hợp lệ của các thuộc tính phân loại nghiệp vụ ngân hàng
 VALID_GEOGRAPHIES = {"France", "Germany", "Spain"}
 VALID_GENDERS = {"Male", "Female"}
 VALID_CARD_TYPES = {"DIAMOND", "GOLD", "SILVER", "PLATINUM"}
 
 
+# Hàm làm sạch kỹ thuật: đổi tên cột snake_case, gắn cờ & xóa ký tự '?' ở Surname và chuẩn hóa kiểu dữ liệu
 def clean_technical_data(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Applies technical cleaning to raw dataset:
-    1. Makes an isolated deep copy to preserve original integrity.
-    2. Renames columns with whitespace to standard snake/camel style with underscores.
-    3. Detects and sanitizes encoding corruption (question marks '?') in 'Surname'.
-    4. Ensures proper data types (int64 for discrete/flags, float64 for monetary, category/str for objects).
-
-    Parameters:
-    -----------
-    df : pd.DataFrame
-        Raw dataset.
-
-    Returns:
-    --------
-    pd.DataFrame: Cleaned technical dataset.
-    """
     cleaned_df = df.copy()
 
-    # 1. Standardize column names
+    # 1. Chuẩn hóa tên cột chứa khoảng trắng sang snake_case
     cleaned_df = cleaned_df.rename(columns=COLUMN_RENAME_MAP)
 
-    # 2. Character encoding sanitization for Surname
-    # Flag original encoding issues for traceability
+    # 2. Xử lý lỗi mã hóa ký tự '?' ở cột họ khách hàng (Surname)
+    # Gắn cờ truy vết Surname_Encoding_Issue = 1 cho các dòng bị lỗi font gốc
     cleaned_df["Surname_Encoding_Issue"] = cleaned_df["Surname"].str.contains(r"\?", na=False).astype(int)
-    # Sanitize '?' so UI displays cleanly (e.g., 'H?' -> 'H', 'Y?an' -> 'Yan')
+    # Loại bỏ ký tự '?' để hiển thị sạch trên giao diện Web và phiếu tư vấn RM
     cleaned_df["Surname"] = cleaned_df["Surname"].str.replace(r"\?", "", regex=True).str.strip()
-    # If any surname became empty after stripping (none do, but for safety):
+    # Phòng ngừa trường hợp chuỗi rỗng sau khi xóa ký tự lỗi
     cleaned_df["Surname"] = cleaned_df["Surname"].replace("", "Unknown")
 
-    # 3. Ensure explicit strict datatypes
+    # 3. Ép kiểu dữ liệu chuẩn cho từng nhóm cột (int64, float64, str)
     int_cols = [
         "RowNumber", "CustomerId", "CreditScore", "Age", "Tenure",
         "NumOfProducts", "HasCrCard", "IsActiveMember", "Exited",
@@ -77,73 +58,67 @@ def clean_technical_data(df: pd.DataFrame) -> pd.DataFrame:
     return cleaned_df
 
 
+# Hàm kiểm toán 15 quy tắc miền giá trị nghiệp vụ trên tập dữ liệu đã làm sạch
 def validate_domain_ranges(df: pd.DataFrame) -> Tuple[bool, List[str]]:
-    """
-    Validates domain business rules and bounds on the cleaned technical dataset.
-
-    Returns:
-    --------
-    (is_valid: bool, violations: List[str])
-    """
     violations = []
 
-    # Check CreditScore [300, 850]
+    # Kiểm tra điểm tín dụng CreditScore trong đoạn [300, 850]
     invalid_cs = df[(df["CreditScore"] < 300) | (df["CreditScore"] > 850)]
     if not invalid_cs.empty:
         violations.append(f"CreditScore out of bounds [300, 850]: {len(invalid_cs)} rows")
 
-    # Check Geography in valid set
+    # Kiểm tra quốc gia thuộc tập {France, Germany, Spain}
     invalid_geo = df[~df["Geography"].isin(VALID_GEOGRAPHIES)]
     if not invalid_geo.empty:
         violations.append(f"Invalid Geography values found: {invalid_geo['Geography'].unique()}")
 
-    # Check Gender in valid set
+    # Kiểm tra giới tính thuộc tập {Male, Female}
     invalid_gender = df[~df["Gender"].isin(VALID_GENDERS)]
     if not invalid_gender.empty:
         violations.append(f"Invalid Gender values found: {invalid_gender['Gender'].unique()}")
 
-    # Check Age [18, 100]
+    # Kiểm tra độ tuổi khách hàng trong đoạn [18, 100]
     invalid_age = df[(df["Age"] < 18) | (df["Age"] > 100)]
     if not invalid_age.empty:
         violations.append(f"Age out of bounds [18, 100]: {len(invalid_age)} rows")
 
-    # Check Tenure [0, 10]
+    # Kiểm tra số năm gắn bó Tenure trong đoạn [0, 10]
     invalid_tenure = df[(df["Tenure"] < 0) | (df["Tenure"] > 10)]
     if not invalid_tenure.empty:
         violations.append(f"Tenure out of bounds [0, 10]: {len(invalid_tenure)} rows")
 
-    # Check Balance >= 0
+    # Kiểm tra số dư tài khoản không âm (Balance >= 0)
     invalid_bal = df[df["Balance"] < 0]
     if not invalid_bal.empty:
         violations.append(f"Negative Balance found: {len(invalid_bal)} rows")
 
-    # Check NumOfProducts [1, 4]
+    # Kiểm tra số lượng sản phẩm trong đoạn [1, 4]
     invalid_prod = df[(df["NumOfProducts"] < 1) | (df["NumOfProducts"] > 4)]
     if not invalid_prod.empty:
         violations.append(f"NumOfProducts out of bounds [1, 4]: {len(invalid_prod)} rows")
 
-    # Check binary columns {0, 1}
+    # Kiểm tra các cột nhị phân chỉ nhận giá trị {0, 1}
     for b_col in ["HasCrCard", "IsActiveMember", "Exited", "Complain"]:
         invalid_binary = df[~df[b_col].isin({0, 1})]
         if not invalid_binary.empty:
             violations.append(f"Invalid binary values in {b_col}: {invalid_binary[b_col].unique()}")
 
-    # Check Satisfaction_Score [1, 5]
+    # Kiểm tra điểm hài lòng Satisfaction_Score trong thang [1, 5]
     invalid_sat = df[(df["Satisfaction_Score"] < 1) | (df["Satisfaction_Score"] > 5)]
     if not invalid_sat.empty:
         violations.append(f"Satisfaction_Score out of bounds [1, 5]: {len(invalid_sat)} rows")
 
-    # Check Card_Type in valid set
+    # Kiểm tra hạng thẻ thuộc tập {DIAMOND, GOLD, SILVER, PLATINUM}
     invalid_card = df[~df["Card_Type"].isin(VALID_CARD_TYPES)]
     if not invalid_card.empty:
         violations.append(f"Invalid Card_Type found: {invalid_card['Card_Type'].unique()}")
 
-    # Check Point_Earned [0, 1000]
+    # Kiểm tra điểm thưởng tích lũy trong đoạn [0, 1000]
     invalid_pts = df[(df["Point_Earned"] < 0) | (df["Point_Earned"] > 1000)]
     if not invalid_pts.empty:
         violations.append(f"Point_Earned out of bounds [0, 1000]: {len(invalid_pts)} rows")
 
-    # Check EstimatedSalary > 0
+    # Kiểm tra thu nhập ước tính luôn dương (EstimatedSalary > 0)
     invalid_sal = df[df["EstimatedSalary"] <= 0]
     if not invalid_sal.empty:
         violations.append(f"EstimatedSalary <= 0 found: {len(invalid_sal)} rows")
@@ -151,10 +126,8 @@ def validate_domain_ranges(df: pd.DataFrame) -> Tuple[bool, List[str]]:
     return (len(violations) == 0, violations)
 
 
+# Hàm lưu bảng dữ liệu sạch kỹ thuật ra thư mục trung gian data/interim/
 def save_interim_dataset(df: pd.DataFrame, output_path: str = INTERIM_DATA_PATH) -> str:
-    """
-    Saves cleaned technical dataframe to interim storage.
-    """
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
     df.to_csv(output_path, index=False, encoding="utf-8")
     return output_path

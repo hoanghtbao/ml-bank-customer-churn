@@ -202,7 +202,7 @@ export default function StrategyPage() {
         subtitle="Ma trận phân khúc 4 góc phần tư (Value × Risk) và bộ mô phỏng tính toán hiệu quả kinh tế chiến dịch thời gian thực"
       />
 
-      {/* 4 Quadrants Table & Key Takeaway */}
+      {/* Bảng phân khúc 4 Góc phần tư và nhận định trọng tâm */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 mb-6 shadow-xs transition-colors">
         <h2 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wide mb-3 flex items-center gap-2">
           <TrendingUp className="w-4 h-4 text-blue-600 dark:text-blue-400" />
@@ -260,7 +260,7 @@ export default function StrategyPage() {
         </div>
       </div>
 
-      {/* Tiered ROI Simulator Cockpit */}
+      {/* Bảng điều khiển mô phỏng ROI phân tầng theo thời gian thực */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 mb-6 shadow-xs transition-colors">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h2 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wide flex items-center gap-2">
@@ -395,7 +395,7 @@ export default function StrategyPage() {
           </div>
         </div>
 
-        {/* Dynamic ROI Metrics */}
+        {/* Các thẻ kết quả ROI động và biểu đồ cột đối chiếu */}
         {roiResult && (
           <div>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 tabular-nums">
@@ -446,7 +446,7 @@ export default function StrategyPage() {
         )}
       </div>
 
-      {/* Prescriptive Matrix & ROI Proof Figures */}
+      {/* Bộ biểu đồ chứng minh Ma trận 4 Góc phần tư và ROI phân tầng */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 shadow-xs transition-colors">
         <h2 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wide mb-1">
           3. Biểu Đồ Nghiên Cứu: Ma Trận 4 Quadrants &amp; Phân Rã Tiered ROI Gốc

@@ -11,7 +11,7 @@ interface PageHeaderProps {
 export default function PageHeader({ category, title, subtitle, action }: PageHeaderProps) {
   return (
     <div className="relative overflow-hidden bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 sm:p-7 mb-6 shadow-xs transition-colors duration-200">
-      {/* Subtle background ambient accent */}
+      {/* Điểm nhấn ánh sáng nền nhẹ ở góc phải */}
       <div className="absolute top-0 right-0 -mt-10 -mr-10 w-48 h-48 bg-gradient-to-br from-blue-100/50 via-indigo-100/20 to-transparent dark:from-blue-600/10 dark:via-indigo-600/5 rounded-full blur-2xl pointer-events-none" />
 
       <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">

@@ -149,7 +149,7 @@ export default function RetentionAdvisorPage() {
   const [whatIfResult, setWhatIfResult] = useState<WhatIfSimResult | null>(null);
   const [whatIfLoading, setWhatIfLoading] = useState(false);
 
-  // Allow TopNavbar Quick Search to jump straight into scoring any customerId
+  // Cho phép thanh tìm kiếm nhanh trên TopNavbar nhảy thẳng tới trang chấm điểm theo customerId
   useEffect(() => {
     const loadById = async (cid: number) => {
       try {
@@ -163,7 +163,7 @@ export default function RetentionAdvisorPage() {
           setWhatIfResult(null);
         }
       } catch (err) {
-        console.error("Failed to load searched customer:", err);
+        console.warn("Failed to load searched customer:", err);
       }
     };
 
@@ -197,8 +197,8 @@ export default function RetentionAdvisorPage() {
       setWhatIfBalance(formData.Balance);
       setWhatIfResult(null);
     } catch (err) {
-      console.error(err);
-      alert("Lỗi khi kết nối với FastAPI Backend.");
+      console.warn("Score customer request failed:", err);
+      alert("Lỗi khi kết nối với FastAPI Backend. Vui lòng kiểm tra backend cổng 8000.");
     } finally {
       setLoading(false);
     }
@@ -218,7 +218,7 @@ export default function RetentionAdvisorPage() {
       });
       setWhatIfResult(res);
     } catch (err) {
-      console.error(err);
+      console.warn("What-If simulation failed:", err);
     } finally {
       setWhatIfLoading(false);
     }
@@ -243,7 +243,7 @@ export default function RetentionAdvisorPage() {
         subtitle="Chấm điểm rủi ro thời gian thực, bóc tách giá trị tài chính, đề xuất Next-Best-Action và tạo kịch bản gọi điện"
       />
 
-      {/* Preset Persona Quick Selectors */}
+      {/* Thanh chọn nhanh hồ sơ khách hàng mẫu */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 mb-6 shadow-xs transition-colors">
         <div className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
           <Users className="w-4 h-4 text-blue-600 dark:text-blue-400" />
@@ -283,7 +283,7 @@ export default function RetentionAdvisorPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Customer Input Form (Left 5 Cols) */}
+        {/* Biểu mẫu nhập hồ sơ khách hàng (5 cột bên trái) */}
         <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 shadow-xs h-fit transition-colors">
           <h2 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wide mb-4">
             Hồ Sơ Khách Hàng
@@ -414,7 +414,7 @@ export default function RetentionAdvisorPage() {
           </form>
         </div>
 
-        {/* Prediction Output & Decision Slip (Right 7 Cols) */}
+        {/* Kết quả dự báo và phiếu ra quyết định (7 cột bên phải) */}
         <div className="lg:col-span-7 space-y-6">
           {!prediction ? (
             <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-12 text-center text-slate-500 dark:text-slate-400 transition-colors">
@@ -443,7 +443,7 @@ export default function RetentionAdvisorPage() {
                 </div>
               )}
 
-              {/* Score Slip Header */}
+              {/* Phần đầu phiếu chấm điểm rủi ro và giá trị tài chính */}
               <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 shadow-xs transition-colors">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800 tabular-nums">
                   <div>
@@ -492,7 +492,7 @@ export default function RetentionAdvisorPage() {
                   </div>
                 </div>
 
-                {/* NBA Strategy Box */}
+                {/* Khung chiến lược hành động tốt nhất tiếp theo (NBA) */}
                 <div className="mt-5 p-4 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/80">
                   <div className="text-[11px] font-bold text-blue-800 dark:text-blue-300 uppercase tracking-wider mb-1 flex items-center gap-1.5">
                     <Target className="w-3.5 h-3.5" />
@@ -510,7 +510,7 @@ export default function RetentionAdvisorPage() {
                   </div>
                 </div>
 
-                {/* Call Script Box */}
+                {/* Khung kịch bản gọi điện giữ chân cho RM */}
                 <div className="mt-5 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
                   <div className="bg-slate-100/80 dark:bg-slate-800/80 px-4 py-2.5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
@@ -535,7 +535,7 @@ export default function RetentionAdvisorPage() {
                 </div>
               </div>
 
-              {/* What-If Sensitivity Simulator */}
+              {/* Bộ mô phỏng độ nhạy hành vi giả định (What-If) */}
               <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 shadow-xs transition-colors">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wide flex items-center gap-2">

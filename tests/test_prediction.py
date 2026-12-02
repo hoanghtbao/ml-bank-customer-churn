@@ -1,6 +1,6 @@
-"""
-Unit tests for end-to-end prediction, model loading, and inference utilities.
-"""
+# ==============================================================================
+# KIỂM THỬ ĐƠN VỊ CHO LUỒNG DỰ BÁO ĐẦU-CUỐI, NẠP MÔ HÌNH VÀ SUY LUẬN
+# ==============================================================================
 
 import os
 import pytest

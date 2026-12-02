@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSidebar } from "./AppShell";
+import { useSidebar, useAuth } from "./AppShell";
 import {
   Landmark,
   LayoutDashboard,
@@ -10,6 +10,7 @@ import {
   FileSpreadsheet,
   TrendingUp,
   ShieldCheck,
+  LogOut,
 } from "lucide-react";
 
 const NAV_ITEMS = [
@@ -60,6 +61,10 @@ const NAV_ITEMS = [
 export default function Sidebar() {
   const pathname = usePathname();
   const { collapsed } = useSidebar();
+  const { user, logout } = useAuth();
+  const displayName = user?.full_name || "Ngân hàng BBBank";
+  const displayEmail = user?.email || "bbbank@gmail.com";
+  const displayInitials = user?.initials || "BB";
 
   return (
     <aside
@@ -67,7 +72,7 @@ export default function Sidebar() {
         collapsed ? "w-20" : "w-64"
       }`}
     >
-      {/* Brand Header (Sidebar collapse/expand toggle lives canonically in TopNavbar) */}
+      {/* Logo thương hiệu (nút thu gọn/mở rộng thanh bên đặt tại TopNavbar) */}
       <div>
         <div
           className={`h-16 flex items-center border-b border-slate-200/80 dark:border-slate-800/90 transition-all ${
@@ -92,7 +97,7 @@ export default function Sidebar() {
           </Link>
         </div>
 
-        {/* Navigation Items */}
+        {/* Danh sách mục điều hướng chính */}
         <nav className={`py-4 space-y-1.5 ${collapsed ? "px-2" : "px-3"}`} aria-label="Điều hướng chính">
           {!collapsed && (
             <div className="px-3 pb-1.5 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
@@ -140,7 +145,7 @@ export default function Sidebar() {
                   )}
                 </Link>
 
-                {/* Floating Tooltip when Collapsed */}
+                {/* Chú giải nổi hiển thị khi thanh bên đang thu gọn */}
                 {collapsed && (
                   <div className="absolute left-full top-1/2 -translate-y-1/2 ml-3 px-3 py-2 bg-slate-900 text-white border border-slate-700/80 rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 z-50 whitespace-nowrap pointer-events-none">
                     <div className="text-xs font-bold flex items-center gap-1.5">
@@ -160,20 +165,30 @@ export default function Sidebar() {
         </nav>
       </div>
 
-      {/* Operator Profile Card & Compliance Pill */}
+      {/* Thẻ thông tin tài khoản vận hành và trạng thái tuân thủ */}
       <div className="border-t border-slate-200/80 dark:border-slate-800/90 bg-slate-50/90 dark:bg-slate-900/60 p-3 transition-colors">
         {collapsed ? (
-          <div className="flex flex-col items-center justify-center py-1.5 relative group">
+          <div className="flex flex-col items-center justify-center gap-2 py-1 relative group">
             <div className="relative">
               <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center shadow-sm">
-                HB
+                {displayInitials}
               </div>
               <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#091426]" />
             </div>
 
+            <button
+              type="button"
+              onClick={() => void logout()}
+              aria-label="Đăng xuất khỏi hệ thống BB Bank DSS"
+              title="Đăng xuất"
+              className="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" aria-hidden="true" />
+            </button>
+
             <div className="absolute left-full bottom-2 ml-3 px-3.5 py-2.5 bg-slate-900 border border-slate-700 text-white rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 z-50 whitespace-nowrap pointer-events-none">
-              <div className="text-xs font-bold text-white">Hoàng Hữu Bảo</div>
-              <div className="text-[10px] text-blue-400 font-medium">Senior CVM Lead Analyst</div>
+              <div className="text-xs font-bold text-white">{displayName}</div>
+              <div className="text-[10px] text-blue-400 font-mono">{displayEmail}</div>
               <div className="mt-1 pt-1 border-t border-slate-800 text-[9px] text-emerald-400 flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                 <span>System Live v2.4 (Basel III)</span>
@@ -185,21 +200,21 @@ export default function Sidebar() {
             <div className="flex items-center gap-3 mb-2.5 px-1">
               <div className="relative shrink-0">
                 <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center shadow-sm">
-                  HB
+                  {displayInitials}
                 </div>
                 <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#091426]" />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                  Hoàng Hữu Bảo
+                  {displayName}
                 </div>
-                <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                  Senior CVM Analyst &bull; Retail
+                <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono truncate">
+                  {displayEmail}
                 </div>
               </div>
             </div>
 
-            <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between text-[10px]">
+            <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between text-[10px] mb-2">
               <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-semibold">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 System Live v2.4
@@ -208,6 +223,15 @@ export default function Sidebar() {
                 Basel III
               </span>
             </div>
+
+            <button
+              type="button"
+              onClick={() => void logout()}
+              className="w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:border-rose-200 dark:hover:border-rose-800 text-slate-700 dark:text-slate-300 hover:text-rose-700 dark:hover:text-rose-300 text-xs font-semibold transition-colors cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Đăng xuất</span>
+            </button>
           </div>
         )}
       </div>

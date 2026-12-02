@@ -1,7 +1,7 @@
-"""
-Unit tests for Business Strategy, 4 Quadrants Segmentation, Next-Best-Action,
-Call Script Generation, and Tiered ROI Calculator.
-"""
+# ==============================================================================
+# KIỂM THỬ ĐƠN VỊ CHIẾN LƯỢC KINH DOANH, PHÂN KHÚC 4 GÓC PHẦN TƯ,
+# HÀNH ĐỘNG NBA, KỊCH BẢN GỌI ĐIỆN RM VÀ BỘ TÍNH ROI PHÂN TẦNG
+# ==============================================================================
 
 import pytest
 import pandas as pd
@@ -15,9 +15,9 @@ from src.business.retention_advisor import (
 )
 
 
+# Tạo bộ dữ liệu giả lập đã chấm điểm bao phủ đủ cả 4 góc phần tư Q1-Q4
 @pytest.fixture
 def sample_scored_data():
-    """Generates synthetic scored customer records covering all 4 quadrants."""
     data = {
         'CustomerId': [1, 2, 3, 4],
         'Surname': ['Dupont', 'Schmidt', 'Garcia', 'Muller'],
@@ -44,13 +44,13 @@ def test_assign_four_quadrants(sample_scored_data):
     )
 
     assert 'Quadrant' in df_quad.columns
-    # Row 0: Balance 100k (>=80k), Prob 0.85 (>=0.45) -> Q1
+    # Dòng 0: Số dư 100k (>=80k), Xác suất 0,85 (>=0,45) -> Q1
     assert df_quad.loc[0, 'Quadrant'] == 'Q1_VIP_At_Risk'
-    # Row 1: Balance 20k (<80k), Prob 0.90 (>=0.45) -> Q2
+    # Dòng 1: Số dư 20k (<80k), Xác suất 0,90 (>=0,45) -> Q2
     assert df_quad.loc[1, 'Quadrant'] == 'Q2_Standard_At_Risk'
-    # Row 2: Balance 120k (>=80k), Prob 0.15 (<0.45) -> Q3
+    # Dòng 2: Số dư 120k (>=80k), Xác suất 0,15 (<0,45) -> Q3
     assert df_quad.loc[2, 'Quadrant'] == 'Q3_VIP_Loyal'
-    # Row 3: Balance 15k (<80k), Prob 0.10 (<0.45) -> Q4
+    # Dòng 3: Số dư 15k (<80k), Xác suất 0,10 (<0,45) -> Q4
     assert df_quad.loc[3, 'Quadrant'] == 'Q4_Standard_Loyal'
 
 
@@ -64,22 +64,22 @@ def test_get_quadrant_summary(sample_scored_data):
 
 
 def test_recommend_next_best_action_rules():
-    # 1. Complain rule
+    # 1. Quy tắc khiếu nại khẩn cấp (SLA 4 giờ)
     cust_comp = {'Surname': 'Smith', 'Complain': 1, 'NumOfProducts': 1, 'Geography': 'France', 'Balance': 50000, 'IsActiveMember': 1}
     nba1 = recommend_next_best_action(cust_comp)
     assert nba1['strategy_code'] == 'S1_COMPLAINT_ESCALATION'
 
-    # 2. Over-bundling rule
+    # 2. Quy tắc bán chéo quá mức (3-4 sản phẩm)
     cust_prod = {'Surname': 'Smith', 'Complain': 0, 'NumOfProducts': 4, 'Geography': 'France', 'Balance': 50000, 'IsActiveMember': 1}
     nba2 = recommend_next_best_action(cust_prod)
     assert nba2['strategy_code'] == 'S2_PRODUCT_RATIONALIZATION'
 
-    # 3. German high balance rule
+    # 3. Quy tắc giữ chân khách VIP Đức số dư lớn
     cust_de = {'Surname': 'Schmidt', 'Complain': 0, 'NumOfProducts': 2, 'Geography': 'Germany', 'Balance': 120000, 'IsActiveMember': 1}
     nba3 = recommend_next_best_action(cust_de)
     assert nba3['strategy_code'] == 'S3_GERMAN_WEALTH_LOCK'
 
-    # 4. Inactive rule
+    # 4. Quy tắc tái kích hoạt khách hàng bất hoạt
     cust_inact = {'Surname': 'Smith', 'Complain': 0, 'NumOfProducts': 2, 'Geography': 'France', 'Balance': 50000, 'IsActiveMember': 0}
     nba4 = recommend_next_best_action(cust_inact)
     assert nba4['strategy_code'] == 'S4_DIGITAL_REENGAGEMENT'
@@ -101,7 +101,7 @@ def test_generate_call_script():
     assert "Le Van B" in script
     assert "Germany" in script
     assert "BB Bank" in script
-    # Ensure internal AI risk score is never leaked to the customer
+    # Đảm bảo kịch bản không bao giờ làm lộ điểm rủi ro AI nội bộ cho khách hàng
     assert "Machine Learning" not in script
     assert "AI Churn Score" not in script
 
@@ -113,5 +113,5 @@ def test_calculate_tiered_roi(sample_scored_data):
     assert 'Q1_VIP' in roi_dict
     assert 'Q2_Standard' in roi_dict
     assert 'Total_Campaign' in roi_dict
-    assert roi_dict['Total_Campaign']['total_targeted_count'] == 2  # Rows 0 and 1
+    assert roi_dict['Total_Campaign']['total_targeted_count'] == 2  # Gồm dòng 0 (Q1) và dòng 1 (Q2)
     assert roi_dict['Total_Campaign']['total_intervention_cost_eur'] > 0

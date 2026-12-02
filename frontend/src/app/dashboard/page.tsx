@@ -91,7 +91,7 @@ export default function DashboardPage() {
         subtitle="Chẩn đoán thất thoát nguồn vốn tiền gửi, tâm chấn thị trường Đức và bẫy bán chéo sản phẩm"
       />
 
-      {/* Segmented View Switcher: Executive View vs 13 EDA Defense Charts */}
+      {/* Bộ chuyển đổi góc nhìn: Bảng Điều Hành và Kho 13 Biểu Đồ EDA */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div
           role="tablist"
@@ -157,7 +157,7 @@ export default function DashboardPage() {
       ) : (
         <>
 
-      {/* Top Metric Cards */}
+      {/* Hàng thẻ chỉ số KPI tổng quan */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 tabular-nums">
         <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 shadow-xs">
           <div className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
@@ -208,7 +208,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Chart Row 1: Country & Product */}
+      {/* Hàng biểu đồ 1: Phân bố theo quốc gia và số lượng sản phẩm */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 shadow-xs">
           <div className="flex items-center justify-between mb-4">
@@ -280,7 +280,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Age Lifecycle Bar Chart */}
+      {/* Biểu đồ cột tỷ lệ rời bỏ theo vòng đời độ tuổi */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 shadow-xs">
         <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wide mb-1">
           3. Tỷ Lệ Rời Bỏ Theo Nhóm Tuổi &amp; Trạng Thái Tương Tác Kênh Số

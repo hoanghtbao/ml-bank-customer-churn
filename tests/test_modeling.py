@@ -1,6 +1,6 @@
-"""
-Unit tests for Modeling, Evaluation, Threshold Tuning, Prediction, and Explainability.
-"""
+# ==============================================================================
+# KIỂM THỬ ĐƠN VỊ CHO HUẤN LUYỆN MÔ HÌNH, ĐÁNH GIÁ, TỐI ƯU NGƯỠNG & DỰ BÁO
+# ==============================================================================
 
 import pytest
 import pandas as pd
@@ -27,9 +27,9 @@ from src.modeling.predict import (
 )
 
 
+# Tạo tập dữ liệu giả lập có phân bố tương đồng dữ liệu rời bỏ ngân hàng thực tế
 @pytest.fixture
 def sample_dataset():
-    """Generates a synthetic dataset with realistic bank churn properties."""
     rng = np.random.default_rng(42)
     n = 200
     data = {
@@ -53,7 +53,7 @@ def sample_dataset():
         'Point_Earned': rng.integers(200, 1000, size=n),
     }
     df = pd.DataFrame(data)
-    # Set complain = exited for 99% concordance
+    # Gán Complain trùng với Exited ở mức 99% để mô phỏng rò rỉ dữ liệu
     for i in range(n):
         df.loc[i, 'Complain'] = df.loc[i, 'Exited'] if rng.random() > 0.01 else (1 - df.loc[i, 'Exited'])
     
@@ -65,7 +65,7 @@ def test_build_preprocessor(sample_dataset):
     cols = NUMERIC_FEATURES + CATEGORICAL_FEATURES
     X_trans = pre.fit_transform(sample_dataset[cols])
     assert X_trans.shape[0] == len(sample_dataset)
-    assert X_trans.shape[1] > len(cols)  # One-hot encoding expands columns
+    assert X_trans.shape[1] > len(cols)  # Mã hóa One-Hot sẽ mở rộng số lượng cột đặc trưng
 
 
 def test_pipeline_training_and_threshold_tuning(sample_dataset):
@@ -106,7 +106,7 @@ def test_predict_customer_hard_rule_override(sample_dataset):
     pipe = Pipeline([('preprocessor', pre), ('classifier', clf)])
     pipe.fit(sample_dataset[cols], sample_dataset['Exited'])
 
-    # Test customer WITH complaint
+    # Kiểm thử khách hàng CÓ khiếu nại mở (phải kích hoạt quy tắc ghi đè SLA)
     cust_complain = sample_dataset.iloc[0].to_dict()
     cust_complain['Complain'] = 1
 
@@ -116,7 +116,7 @@ def test_predict_customer_hard_rule_override(sample_dataset):
     assert result_override['churn_probability'] > 0.99
     assert result_override['risk_tier'] == 'CRITICAL_URGENT'
 
-    # Test customer WITHOUT complaint
+    # Kiểm thử khách hàng KHÔNG có khiếu nại (dùng xác suất thuần túy từ mô hình ML)
     cust_no_complain = sample_dataset.iloc[0].to_dict()
     cust_no_complain['Complain'] = 0
     result_normal = predict_customer(pipe, cust_no_complain, enforce_complain_rule=True)

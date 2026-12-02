@@ -36,10 +36,10 @@ export default function HomePage() {
         subtitle="Hệ thống quản trị rủi ro rời bỏ và ra quyết định giữ chân khách hàng (Thị trường: Pháp, Đức, Tây Ban Nha)"
       />
 
-      {/* 1. INTERACTIVE 3-COUNTRY REGIONAL SURVEILLANCE MAP (Theme-Synced Light & Dark) */}
+      {/* 1. Bản đồ giám sát tương tác 3 quốc gia (tự đồng bộ chế độ Sáng/Tối) */}
       <InteractiveRegionMap />
 
-      {/* 2. Dual Baseline KPIs */}
+      {/* 2. Các chỉ số KPI nền tảng kép (Đầu người & Tiền gửi) */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8 tabular-nums">
         <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 shadow-xs hover:shadow-sm transition-all">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
@@ -94,7 +94,7 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* 3. Gartner 4 Analytics Levels */}
+      {/* 3. Kiến trúc 4 tầng phân tích Gartner */}
       <div className="mb-8">
         <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
           <Cpu className="w-5 h-5 text-blue-600 dark:text-blue-400" />
@@ -172,7 +172,7 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* 4. Navigation Quick Links */}
+      {/* 4. Lối tắt điều hướng nhanh sang các phân hệ nghiệp vụ */}
       <div>
         <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
           <ShieldCheck className="w-5 h-5 text-blue-600 dark:text-blue-400" />

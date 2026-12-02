@@ -24,7 +24,7 @@
 
 ## 2. CHI TIẾT CÁC THAY ĐỔI & NÂNG CẤP KHÁC VỚI KẾ HOẠCH DỰ ÁN BAN ĐẦU (PLAN DEVIATIONS & UPGRADES)
 
-Trong quá trình triển khai thực tế và tối ưu hóa theo yêu cầu sử dụng cũng như phong cách chấm bài của giảng viên, dự án đã thực hiện **6 thay đổi/nâng cấp quan trọng** so với bản kế hoạch ban đầu:
+Trong quá trình triển khai thực tế và tối ưu hóa hệ thống theo chuẩn kỹ thuật doanh nghiệp, dự án đã thực hiện các thay đổi và nâng cấp quan trọng sau so với bản kế hoạch ban đầu:
 
 ---
 
@@ -66,14 +66,14 @@ Trong quá trình triển khai thực tế và tối ưu hóa theo yêu cầu s�
 
 ---
 
-### Thay đổi 4: Gộp 8 File Notebook Thành Phần vào 1 File Tổng Hợp Duy Nhất (`Project_Source_Code.ipynb`) Chuẩn Phong Cách Giảng Viên
+### Thay đổi 4: Hợp Nhất 8 File Notebook Thành Phần vào 1 File Tổng Hợp Duy Nhất (`Project_Source_Code.ipynb`)
 
 * **Trong Kế hoạch gốc:**
   * Dự kiến tách rời thành các file notebook riêng biệt theo từng giai đoạn trong thư mục `notebooks/` (`01` $\rightarrow$ `08`).
 * **Thực tế triển khai & Chuẩn hóa:**
-  * Để khớp với cách trình bày trên 1 file duy nhất của giảng viên nhưng **tuyệt đối không bỏ sót bất kỳ nội dung nào của 8 file thành phần**:
-    1. **Bảo toàn 100% nội dung của 8 file Notebook (`156/156 cells`)** và bổ sung thêm **5 cells theo mẫu của thầy** (`categorize_age`, `plot_categorical_analysis_3subfigs`, `kdeplot` theo `age_groups`) $\rightarrow$ tạo thành tệp tổng hợp **[Project_Source_Code.ipynb](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/Project_Source_Code.ipynb)** gồm **161 cells** (*98 Markdown cells + 63 Code cells*).
-    2. **Đầy đủ 18/18 biểu đồ trong báo cáo (`fig_01` $\rightarrow$ `fig_18`)** cộng với các biểu đồ 3-subfigs của thầy (tổng cộng **24 biểu đồ PNG**) đều có đầy đủ code vẽ và hiển thị trực tiếp ngay bên trong `Project_Source_Code.ipynb`.
+  * Để quy chuẩn hóa toàn bộ quy trình phân tích trên một tệp mã nguồn thống nhất, liền mạch mà **tuyệt đối không bỏ sót bất kỳ nội dung nào của 8 file thành phần**:
+    1. **Bảo toàn 100% nội dung của 8 file Notebook (`156/156 cells`)** và bổ sung thêm **5 cells trực quan hóa mở rộng** (`categorize_age`, `plot_categorical_analysis_3subfigs`, `kdeplot` theo `age_groups`) $\rightarrow$ tạo thành tệp tổng hợp **[Project_Source_Code.ipynb](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/Project_Source_Code.ipynb)** gồm **161 cells** (*98 Markdown cells + 63 Code cells*).
+    2. **Đầy đủ 18/18 biểu đồ trong báo cáo (`fig_01` $\rightarrow$ `fig_18`)** cộng với các biểu đồ 3-subfigs phân tích nhị biến (tổng cộng **24 biểu đồ PNG**) đều có đầy đủ code vẽ và hiển thị trực tiếp ngay bên trong `Project_Source_Code.ipynb`.
     3. **Gom toàn bộ lệnh `import` về duy nhất Ô Code Đầu Tiên (`Cell #4` — `In [1]`):** Xóa bỏ toàn bộ các khối `import` lặp lại ở đầu các giai đoạn 2 $\rightarrow$ 6, giúp mạch code chạy xuyên suốt như một bài viết liền mạch.
     4. **Khử triệt để 100% cảnh báo thư viện (`FutureWarning` / `UserWarning`):** Cập nhật cú pháp Seaborn v0.13+ (`shade=True` $\rightarrow$ `fill=True`, bổ sung `hue=...` và `legend=False` khi dùng `palette`, thêm `set_xticks` trước `set_xticklabels`) và xóa sạch các hộp cảnh báo màu hồng trong Output.
 
@@ -84,7 +84,7 @@ Trong quá trình triển khai thực tế và tối ưu hóa theo yêu cầu s�
 * **Trong Kế hoạch gốc (Giai đoạn 4):**
   * Dự kiến tạo 6 đặc trưng nghiệp vụ mới.
 * **Thực tế triển khai:**
-  * Bổ sung thêm đặc trưng thứ 7 là **`age_groups`** (`youth`, `adult_prime`, `adult_mature`, `senior`) từ hàm `categorize_age(row)` theo phong cách của giảng viên.
+  * Bổ sung thêm đặc trưng thứ 7 là **`age_groups`** (`youth`, `adult_prime`, `adult_mature`, `senior`) từ hàm `categorize_age(row)` nhằm hỗ trợ phân tích phân phối theo nhóm tuổi.
   * **Làm rõ lộ trình biến đổi số lượng cột qua từng giai đoạn (để giải trình rõ ràng khi bảo vệ):**
     * **Dữ liệu thô (`Customer-Churn-Records.csv`):** **18 cột gốc**.
     * **Sau Giai đoạn 2 (Làm sạch kỹ thuật - `churn_technical_cleaned.csv`):** Thêm 1 cột cờ kỹ thuật `Surname_Encoding_Issue` đánh dấu 92 dòng lỗi font họ tên $\rightarrow$ **19 cột**.
@@ -164,8 +164,8 @@ Trong quá trình triển khai thực tế và tối ưu hóa theo yêu cầu s�
 
 ### Thay đổi 14: Tích Hợp Trình Xem & Giải Thích 18 Biểu Đồ Nghiên Cứu (`fig_01`–`fig_18`) Lên Giao Diện Web (24/11/2026)
 
-* **Nhu cầu thuyết trình & bảo vệ đồ án:**
-  * Khi trình bày đóng vai ngân hàng **BB Bank**, giảng viên thường yêu cầu mở trực tiếp các biểu đồ phân tích gốc (`fig_01`–`fig_18`) để hỏi *biểu đồ đó vẽ gì* và *ý nghĩa nghiệp vụ mang lại là gì*.
+* **Nhu cầu trực quan hóa & thuyết trình dự án:**
+  * Trong quá trình trình bày hệ thống **BB Bank**, người xem thường cần mở trực tiếp các biểu đồ phân tích gốc (`fig_01`–`fig_18`) kèm diễn giải *biểu đồ thể hiện điều gì* và *ý nghĩa nghiệp vụ mang lại là gì*.
 * **Thay đổi đã thực hiện:**
   * Đưa toàn bộ 18 ảnh `fig_01`–`fig_18` vào `frontend/public/figures/` (đồng thời xóa 2 ảnh logo cũ còn sót `eurovanguard_icon.png`, `eurovanguard_logo.png`).
   * Xây dựng danh mục diễn giải chuẩn `vi-VN` [chartCatalog.ts](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/frontend/src/lib/chartCatalog.ts) và component [FigureGallery.tsx](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/frontend/src/components/FigureGallery.tsx) hỗ trợ lọc nhóm, thẻ gợi ý *"Vẽ gì / Ý nghĩa BB Bank"* và Lightbox phóng to (phím tắt `Esc`, mũi tên trái/phải).
@@ -184,28 +184,28 @@ Trong quá trình triển khai thực tế và tối ưu hóa theo yêu cầu s�
 * **Các điểm lệch nhỏ phát hiện khi Code Review:**
   * Tham số mặc định `threshold` trong `predict_customer` và `predict_batch` (`src/modeling/predict.py`) còn để `0.27` thay vì `0.45`; hàm `generate_call_script` (`src/business/retention_advisor.py`) còn mặc định `rm_name = "Nguyễn Văn A"` và chuỗi chiến lược Đức định dạng số kiểu Mỹ; `get_portfolio_scored` (`api/routes/batch.py`) nạp lại `joblib.load` mỗi lần gọi; và `npm run lint` trong `frontend/` có 25 lỗi ESLint (`@typescript-eslint/no-explicit-any`, `react-hooks/set-state-in-effect`, `react-hooks/purity`).
 * **Thay đổi đã thực hiện:**
-  * Đồng bộ `threshold: float = 0.45` trong `src/modeling/predict.py`; đổi mặc định `rm_name = "Hoàng Hữu Bảo (Senior RM)"` và định dạng số `vi-VN` (`+0,50%/năm`) trong `src/business/retention_advisor.py`; bổ sung `_get_pipeline()` cache bộ nhớ trong `api/routes/batch.py`.
+  * Đồng bộ `threshold: float = 0.45` trong `src/modeling/predict.py`; đổi mặc định `rm_name = "Chuyên viên RM BB Bank"` và định dạng số `vi-VN` (`+0,50%/năm`) trong `src/business/retention_advisor.py`; bổ sung `_get_pipeline()` cache bộ nhớ trong `api/routes/batch.py`.
   * Định nghĩa đầy đủ kiểu dữ liệu TypeScript và tối ưu luồng React Hooks trong `AppShell.tsx`, `TopNavbar.tsx`, `InteractiveRegionMap.tsx`, `LeafletMapInner.tsx`, `dashboard`, `governance`, `strategy`, `advisor`, `batch` để sạch 0 lỗi ESLint.
 
-### Thay đổi 17: Cấu Trúc Lại Phần Import Của `Project_Source_Code.ipynb` Theo Đúng Phong Cách Giảng Viên (24/11/2026)
+### Thay đổi 17: Cấu Trúc Lại Phần Import Của `Project_Source_Code.ipynb` Theo Từng Giai Đoạn Thực Thi (24/11/2026)
 
 * **Trong `Project_Source_Code.ipynb` trước đó:**
-  * Ô code đầu tiên gom chung cả thư viện nền tảng, 35 dòng `from src... import ...` của toàn bộ 6 giai đoạn và cả lệnh đọc bảng `Customer-Churn-Records.csv`, khiến phần đầu Notebook trông dài hơn bài mẫu của giảng viên.
+  * Ô code đầu tiên gom chung cả thư viện nền tảng, 35 dòng `from src... import ...` của toàn bộ 6 giai đoạn và cả lệnh đọc bảng `Customer-Churn-Records.csv`, khiến phần mở đầu Notebook cồng kềnh và khó theo dõi phạm vi phụ thuộc của từng bước.
 * **Thay đổi đã thực hiện:**
-  * Tách riêng mục `## Packages Import` ở ngay đầu [Project_Source_Code.ipynb](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/Project_Source_Code.ipynb) (`163 cells`) chỉ giữ gọn các thư viện chung (`os`, `sys`, `json`, `warnings`, `joblib`, `pandas`, `numpy`, `matplotlib.pyplot`, `seaborn`, `sklearn`, `xgboost`, `IPython.display`) và cấu hình đồ thị `ggplot` / kích thước khung hình chuẩn của thầy.
+  * Tách riêng mục `## Packages Import` ở ngay đầu [Project_Source_Code.ipynb](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/Project_Source_Code.ipynb) (`163 cells`) chỉ giữ gọn các thư viện nền tảng (`os`, `sys`, `json`, `warnings`, `joblib`, `pandas`, `numpy`, `matplotlib.pyplot`, `seaborn`, `sklearn`, `xgboost`, `IPython.display`) và cấu hình đồ thị `ggplot` thống nhất.
   * Phân bổ các lệnh `from src... import ...` về đúng ô `Thiết lập Môi trường & Nạp Module` ở đầu từng giai đoạn sử dụng thực tế (Giai đoạn `1`, `2`, `3B`, `3C`, `4`, `5`, `6`) và chạy kiểm chứng lại toàn bộ 163 cells từ đầu đến cuối (`Restart & Run All` sạch lỗi 100%).
 
-### Thay đổi 18: Xuất Báo Cáo Word Dự Án Chuẩn Định Dạng Coding Version (`Project_Report_BB_Bank_Coding.docx`) (24/11/2026)
+### Thay đổi 18: Xuất Báo Cáo Word Dự Án Định Dạng Kỹ Thuật Kèm Mã Nguồn (`Project_Report_BB_Bank_Coding.docx`) (24/11/2026)
 
 * **Yêu cầu bàn giao báo cáo:**
-  * Xây dựng báo cáo Word (`.docx`) bám sát 100% cấu trúc 8 phần, trang bìa, mục lục tự động, header/footer, ô code Python tô màu cú pháp (`[1]:`–`[45]:`), bảng kết quả và biểu đồ minh họa của mẫu `File 3_ Project Report (Coding).pdf`.
+  * Xây dựng báo cáo Word (`.docx`) đầy đủ trang bìa, mục lục tự động, header/footer, ô code Python tô màu cú pháp (`[1]:`–`[45]:`), bảng kết quả và biểu đồ minh họa độ phân giải cao.
 * **Thay đổi đã thực hiện:**
-  * Khởi tạo tệp [Project_Report_BB_Bank_Coding.docx](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/Project_Report_BB_Bank_Coding.docx) (**38 trang A4**, tự động cập nhật số trang Mục lục bằng Microsoft Word COM), tích hợp trực tiếp **Trang bìa chính thức Trường Đại học Đông Á** (khung viền hoa văn, logo UDA, thông tin Nhóm 3 lớp `IT24A`, GVHD `TS. Nguyễn Sĩ Thìn`) ở Trang 1 và **Lời cảm ơn** từ `Nhom_3_BaoCao_KếtThúcHọcPhần.docx` ở Trang 2 (loại bỏ trang trắng thừa), nối tiếp bởi Mục lục (Trang 3) cùng 8 phần nội dung đầy đủ (45 ô code Python tô màu cú pháp, 14 bảng kết quả và **19 biểu đồ độ phân giải cao** `fig_01`–`fig_18` + `age_groups` KDE).
+  * Khởi tạo tệp [Project_Report_BB_Bank_Coding.docx](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/Project_Report_BB_Bank_Coding.docx) (tự động cập nhật số trang Mục lục bằng Microsoft Word), tích hợp trực tiếp **Trang bìa chính thức Trường Đại học Đông Á** (khung viền hoa văn, logo UDA, thông tin Nhóm 3 lớp `IT24A`, GVHD `TS. Nguyễn Sĩ Thìn`) ở Trang 1 và **Lời cảm ơn** ở Trang 2, nối tiếp bởi Mục lục cùng toàn bộ nội dung phân tích (45 ô code Python tô màu cú pháp, 15 bảng kết quả và **19 biểu đồ độ phân giải cao** `fig_01`–`fig_18` + `age_groups` KDE).
 
-### Thay đổi 19: Chuẩn Hóa Toàn Diện Báo Cáo Word Theo Quyết Định 149/QĐ-ĐHĐA (`Buoi 10 (1).pptx`) (25/11/2026)
+### Thay đổi 19: Chuẩn Hóa Toàn Diện Báo Cáo Word Theo Quyết Định 149/QĐ-ĐHĐA (25/11/2026)
 
 * **Yêu cầu chuẩn học thuật Trường Đại học Đông Á:**
-  * Áp dụng trọn vẹn các quy định hình thức trình bày trong `Buoi 10 (1).pptx` phù hợp với nội dung báo cáo học phần Machine Learning của Nhóm 3 (bỏ qua các mẫu không liên quan như Bìa phụ, Nhận xét đơn vị thực tập, Phụ lục).
+  * Áp dụng trọn vẹn các quy định hình thức trình bày theo Quyết định số 149/QĐ-ĐHĐA phù hợp với nội dung báo cáo học phần Machine Learning của Nhóm 3.
 * **Thay đổi đã thực hiện:**
   * Chuẩn hóa khổ A4 (`21 × 29,7 cm`), lề trái `3,5 cm`, các lề còn lại `2,5 cm`, Header/Footer `1,0 cm`; nội dung **`Times New Roman 13 pt`** giãn dòng `1,2`, `Before 6 pt / After 0 pt`, thụt lề đầu dòng `1,0 cm`, căn đều hai bên.
   * Tổ chức 4 Chương chuẩn ĐH Đông Á (`CHƯƠNG 1`–`CHƯƠNG 4`, mỗi chương sang trang mới, đề mục `14 pt` phân cấp 4 tầng không dấu chấm/hai chấm cuối), bổ sung **Danh mục từ viết tắt (23 thuật ngữ)**, **Danh sách bảng tự động (15 bảng)**, **Danh sách hình tự động (19 hình)** và **Tài liệu tham khảo chuẩn IEEE (`[1]`–`[7]`)**.

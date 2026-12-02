@@ -1,6 +1,6 @@
-"""
-Tests for src.data.load_data module.
-"""
+# ==============================================================================
+# KIỂM THỬ ĐƠN VỊ CHO MÔ-ĐUN NẠP & KIỂM TOÁN DỮ LIỆU GỐC (src.data.load_data)
+# ==============================================================================
 
 import os
 import pytest
@@ -15,16 +15,16 @@ from src.data.load_data import (
 RAW_PATH = os.path.join("data", "raw", "Customer-Churn-Records.csv")
 
 
+# Kiểm thử nạp dữ liệu thô mặc định giữ nguyên tên 18 cột gốc
 def test_load_raw_dataset_default():
-    """Test standard raw dataset loading without column renaming."""
     df = load_raw_dataset(RAW_PATH, standardize_names=False)
     assert isinstance(df, pd.DataFrame)
     assert df.shape == (10000, 18)
     assert list(df.columns) == RAW_COLUMNS_18
 
 
+# Kiểm thử nạp dữ liệu kèm chuẩn hóa tên cột (khoảng trắng sang gạch dưới)
 def test_load_raw_dataset_standardized():
-    """Test loading with column renaming (whitespace to underscore)."""
     df = load_raw_dataset(RAW_PATH, standardize_names=True)
     assert "Satisfaction_Score" in df.columns
     assert "Card_Type" in df.columns
@@ -32,14 +32,14 @@ def test_load_raw_dataset_standardized():
     assert "Satisfaction Score" not in df.columns
 
 
+# Kiểm thử báo lỗi FileNotFoundError khi đường dẫn tệp không tồn tại
 def test_load_raw_dataset_file_not_found():
-    """Test that FileNotFoundError is raised if path does not exist."""
     with pytest.raises(FileNotFoundError):
         load_raw_dataset("non_existent_directory/wrong_file.csv")
 
 
+# Kiểm tra hàm kiểm toán dữ liệu gốc trả về chính xác các chỉ số chuẩn mực
 def test_audit_raw_data_integrity():
-    """Verify integrity audit returns correct benchmark numbers."""
     df = load_raw_dataset(RAW_PATH, standardize_names=True)
     audit = audit_raw_data_integrity(df)
 

@@ -1,6 +1,7 @@
-"""
-Governance Router: Model registry metadata, test holdout metrics, decile lift, and ablation.
-"""
+# ==============================================================================
+# ROUTER QUẢN TRỊ MÔ HÌNH & ĐẠO ĐỨC AI (MODEL GOVERNANCE)
+# Trả về hồ sơ mô hình quán quân, bảng so sánh 12 tổ hợp, bảng Decile Lift và nghiên cứu cắt bỏ.
+# ==============================================================================
 
 from fastapi import APIRouter
 import os
@@ -17,9 +18,9 @@ router = APIRouter(prefix="/api/governance", tags=["Model Governance & Explainab
 META_PATH = os.path.join(PROJECT_ROOT, 'models', 'model_metadata.json')
 
 
+# Trả về siêu dữ liệu quản trị mô hình chính thức cùng kết quả đối chuẩn và kiểm định
 @router.get("/metadata")
 def get_model_metadata():
-    """Returns official certified model registry metadata."""
     if os.path.exists(META_PATH):
         with open(META_PATH, 'r', encoding='utf-8') as f:
             meta = json.load(f)
@@ -66,8 +67,132 @@ def get_model_metadata():
         }
     ]
 
+    model_comparison = [
+        {
+            'label': 'XGB • Standard',
+            'model': 'XGBoost',
+            'scaler': 'StandardScaler',
+            'train_accuracy': 0.8934, 'val_accuracy': 0.8640,
+            'train_f1': 0.6784, 'val_f1': 0.5968,
+            'train_roc_auc': 0.9373, 'val_roc_auc': 0.8702,
+            'is_champion': True,
+            'diagnosis': 'Quán quân (Champion) — Val AUC & Val F1 cao nhất, chênh lệch Train-Val nhỏ',
+        },
+        {
+            'label': 'XGB • Robust',
+            'model': 'XGBoost',
+            'scaler': 'RobustScaler',
+            'train_accuracy': 0.8934, 'val_accuracy': 0.8640,
+            'train_f1': 0.6784, 'val_f1': 0.5968,
+            'train_roc_auc': 0.9373, 'val_roc_auc': 0.8702,
+            'is_champion': False,
+            'diagnosis': 'Tương đương StandardScaler (bất biến co giãn đơn điệu)',
+        },
+        {
+            'label': 'XGB • MinMax',
+            'model': 'XGBoost',
+            'scaler': 'MinMaxScaler',
+            'train_accuracy': 0.8934, 'val_accuracy': 0.8640,
+            'train_f1': 0.6784, 'val_f1': 0.5968,
+            'train_roc_auc': 0.9373, 'val_roc_auc': 0.8702,
+            'is_champion': False,
+            'diagnosis': 'Tương đương StandardScaler (bất biến co giãn đơn điệu)',
+        },
+        {
+            'label': 'RF • Robust',
+            'model': 'RandomForest',
+            'scaler': 'RobustScaler',
+            'train_accuracy': 0.8914, 'val_accuracy': 0.8647,
+            'train_f1': 0.6595, 'val_f1': 0.5866,
+            'train_roc_auc': 0.9470, 'val_roc_auc': 0.8694,
+            'is_champion': False,
+            'diagnosis': 'Á quân — Sát nút XGBoost nhưng Train-Val AUC rộng hơn',
+        },
+        {
+            'label': 'RF • Standard',
+            'model': 'RandomForest',
+            'scaler': 'StandardScaler',
+            'train_accuracy': 0.8914, 'val_accuracy': 0.8653,
+            'train_f1': 0.6595, 'val_f1': 0.5894,
+            'train_roc_auc': 0.9470, 'val_roc_auc': 0.8692,
+            'is_champion': False,
+            'diagnosis': 'Hiệu năng tốt, thấp hơn XGBoost ở Val ROC-AUC & Val F1',
+        },
+        {
+            'label': 'RF • MinMax',
+            'model': 'RandomForest',
+            'scaler': 'MinMaxScaler',
+            'train_accuracy': 0.8917, 'val_accuracy': 0.8660,
+            'train_f1': 0.6598, 'val_f1': 0.5890,
+            'train_roc_auc': 0.9471, 'val_roc_auc': 0.8687,
+            'is_champion': False,
+            'diagnosis': 'Tương đương StandardScaler trên họ mô hình cây',
+        },
+        {
+            'label': 'LR • MinMax',
+            'model': 'LogisticRegression',
+            'scaler': 'MinMaxScaler',
+            'train_accuracy': 0.8499, 'val_accuracy': 0.8547,
+            'train_f1': 0.5225, 'val_f1': 0.5622,
+            'train_roc_auc': 0.8372, 'val_roc_auc': 0.8505,
+            'is_champion': False,
+            'diagnosis': 'Tuyến tính ổn định, không quá khớp nhưng kém bắt quan hệ phi tuyến',
+        },
+        {
+            'label': 'LR • Standard',
+            'model': 'LogisticRegression',
+            'scaler': 'StandardScaler',
+            'train_accuracy': 0.8496, 'val_accuracy': 0.8527,
+            'train_f1': 0.5267, 'val_f1': 0.5589,
+            'train_roc_auc': 0.8377, 'val_roc_auc': 0.8492,
+            'is_champion': False,
+            'diagnosis': 'Nền tảng tuyến tính (Baseline) — Hạn chế với tương tác phi tuyến',
+        },
+        {
+            'label': 'LR • Robust',
+            'model': 'LogisticRegression',
+            'scaler': 'RobustScaler',
+            'train_accuracy': 0.8496, 'val_accuracy': 0.8533,
+            'train_f1': 0.5263, 'val_f1': 0.5618,
+            'train_roc_auc': 0.8377, 'val_roc_auc': 0.8491,
+            'is_champion': False,
+            'diagnosis': 'Tương đương StandardScaler trên mô hình tuyến tính',
+        },
+        {
+            'label': 'DT • MinMax',
+            'model': 'DecisionTree',
+            'scaler': 'MinMaxScaler',
+            'train_accuracy': 0.8630, 'val_accuracy': 0.8507,
+            'train_f1': 0.5508, 'val_f1': 0.5234,
+            'train_roc_auc': 0.8516, 'val_roc_auc': 0.8398,
+            'is_champion': False,
+            'diagnosis': 'Cây đơn dễ diễn giải nhưng độ phân tách xác suất thấp nhất',
+        },
+        {
+            'label': 'DT • Standard',
+            'model': 'DecisionTree',
+            'scaler': 'StandardScaler',
+            'train_accuracy': 0.8631, 'val_accuracy': 0.8507,
+            'train_f1': 0.5515, 'val_f1': 0.5234,
+            'train_roc_auc': 0.8496, 'val_roc_auc': 0.8331,
+            'is_champion': False,
+            'diagnosis': 'Độ phức tạp thấp (max_depth=6), Val F1 thấp nhất trong 4 họ',
+        },
+        {
+            'label': 'DT • Robust',
+            'model': 'DecisionTree',
+            'scaler': 'RobustScaler',
+            'train_accuracy': 0.8631, 'val_accuracy': 0.8507,
+            'train_f1': 0.5515, 'val_f1': 0.5234,
+            'train_roc_auc': 0.8496, 'val_roc_auc': 0.8331,
+            'is_champion': False,
+            'diagnosis': 'Tương đương StandardScaler trên cây quyết định đơn',
+        },
+    ]
+
     return {
         "metadata": meta,
+        "model_comparison": model_comparison,
         "decile_lift_table": decile_data,
         "ablation_studies": ablation_data
     }

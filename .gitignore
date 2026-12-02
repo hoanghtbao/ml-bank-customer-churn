@@ -8,14 +8,14 @@ __pycache__/
 
 # Distribution / packaging
 .Python
-build/
+/build/
 develop-eggs/
-dist/
+/dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
+/lib/
+/lib64/
 parts/
 sdist/
 var/
@@ -62,5 +62,8 @@ data/processed/*
 !data/interim/.gitkeep
 !data/processed/.gitkeep
 
-# Streamlit config/cache
+# Tệp khóa tạm của Microsoft Office (Word/Excel)
+~$*
+
+# Cấu hình bộ nhớ đệm cục bộ
 .streamlit/

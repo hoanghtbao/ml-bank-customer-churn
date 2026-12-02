@@ -1,8 +1,4 @@
-"""
-Model Evaluation, Threshold Optimization, and 1-Time Test Holdout Module.
-Roleplay: BB Bank.
-Standard: CRISP-DM Phase 5 (Evaluation) & Enterprise Model Governance.
-"""
+# Module tối ưu ngưỡng quyết định T* trên tập Validation và đánh giá độc lập trên tập Test.
 
 from typing import Dict, List, Tuple, Any
 import numpy as np
@@ -14,6 +10,7 @@ from sklearn.metrics import (
 )
 
 
+# Hàm trượt ngưỡng T từ 0.05 đến 0.95 trên tập Validation để tìm ngưỡng tối ưu cho F1 (T* = 0.45) và Lợi nhuận Net ROI
 def tune_decision_threshold(
     pipeline: Pipeline,
     val_df: pd.DataFrame,
@@ -24,21 +21,13 @@ def tune_decision_threshold(
     margin_rate: float = 0.05,
     base_service_fee: float = 200.0
 ) -> Tuple[Dict[str, Any], pd.DataFrame]:
-    """
-    Optimizes decision threshold on the Validation set for:
-    1. Maximum F1-score (Statistical Champion Threshold T*_F1)
-    2. Maximum Net Financial Gain (Business ROI Champion Threshold T*_ROI)
-
-    CLV Formula for Customer i:
-    CLV_i = Balance_i * margin_rate + base_service_fee
-    Net ROI = Sum_{i in TP} (save_rate * CLV_i) - (TP + FP) * cost_contact
-    """
     X_val = val_df[feature_cols]
     y_val = val_df[target_col].values
     balances = val_df['Balance'].values
 
     y_probs = pipeline.predict_proba(X_val)[:, 1]
 
+    # Tạo 91 mốc ngưỡng từ 0.05 đến 0.95 để kiểm thử lần lượt
     thresholds = np.linspace(0.05, 0.95, 91)
     curve_data = []
 
@@ -57,7 +46,7 @@ def tune_decision_threshold(
         rec = recall_score(y_val, preds, zero_division=0)
         f1 = f1_score(y_val, preds, zero_division=0)
 
-        # Financial calculation
+        # Tính giá trị CLV bảo toàn được (nhóm TP) trừ chi phí liên hệ (nhóm TP + FP)
         tp_mask = (y_val == 1) & (preds == 1)
         clv_saved = (balances[tp_mask] * margin_rate + base_service_fee) * save_rate
         total_value_saved = np.sum(clv_saved)
@@ -102,6 +91,7 @@ def tune_decision_threshold(
     return optimization_summary, df_curve
 
 
+# Hàm đánh giá cuối cùng 1 lần duy nhất trên tập Test (1.500 hồ sơ): tính điểm số, 95% Bootstrap CI và bảng Decile Lift
 def evaluate_test_set(
     pipeline: Pipeline,
     test_df: pd.DataFrame,
@@ -111,17 +101,13 @@ def evaluate_test_set(
     n_bootstrap: int = 1000,
     random_state: int = 42
 ) -> Dict[str, Any]:
-    """
-    Executes final 1-time holdout evaluation on the untouched Test set (1,500 samples).
-    Computes exact point metrics, 95% Bootstrap Confidence Intervals, and Decile Lift Table.
-    """
     X_test = test_df[feature_cols]
     y_test = test_df[target_col].values
 
     y_probs = pipeline.predict_proba(X_test)[:, 1]
     y_preds = (y_probs >= threshold).astype(int)
 
-    # Point metrics
+    # Tính bộ chỉ số chính và ma trận nhầm lẫn (TN, FP, FN, TP)
     acc = accuracy_score(y_test, y_preds)
     prec = precision_score(y_test, y_preds, zero_division=0)
     rec = recall_score(y_test, y_preds, zero_division=0)
@@ -132,7 +118,7 @@ def evaluate_test_set(
     cm = confusion_matrix(y_test, y_preds, labels=[0, 1])
     tn, fp, fn, tp = cm.ravel()
 
-    # 95% Bootstrap Confidence Intervals (B = 1000)
+    # Tính khoảng tin cậy 95% Bootstrap CI bằng 1.000 lần lấy mẫu có hoàn lại
     rng = np.random.default_rng(random_state)
     n_samples = len(y_test)
     boot_aucs = []
@@ -150,7 +136,7 @@ def evaluate_test_set(
     auc_ci = (round(np.percentile(boot_aucs, 2.5), 4), round(np.percentile(boot_aucs, 97.5), 4))
     f1_ci = (round(np.percentile(boot_f1s, 2.5), 4), round(np.percentile(boot_f1s, 97.5), 4))
 
-    # Decile Gain & Cumulative Lift Table
+    # Tạo bảng Decile Gain & Cumulative Lift (chia 10 nhóm 10% từ xác suất cao nhất xuống thấp nhất)
     test_eval_df = pd.DataFrame({
         'Exited': y_test,
         'Probability': y_probs

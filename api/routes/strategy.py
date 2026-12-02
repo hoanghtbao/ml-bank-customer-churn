@@ -1,6 +1,7 @@
-"""
-Strategy Router: 4-Quadrant segmentation and dynamic Tiered ROI simulation.
-"""
+# ==============================================================================
+# ROUTER CHIẾN LƯỢC GIỮ CHÂN & MÔ PHỎNG ROI
+# Cung cấp phân khúc Ma trận 4 Góc phần tư và tính toán ROI phân tầng theo thời gian thực.
+# ==============================================================================
 
 from fastapi import APIRouter
 import os
@@ -26,6 +27,7 @@ MODEL_PATH = os.path.join(PROJECT_ROOT, 'models', 'churn_early_warning_pipeline.
 _cached_scored_df = None
 
 
+# Nạp, chấm điểm và lưu đệm toàn bộ danh mục 10.000 khách hàng kèm phân khúc 4 góc phần tư
 def get_scored_df():
     global _cached_scored_df
     if _cached_scored_df is None:
@@ -37,13 +39,13 @@ def get_scored_df():
     return _cached_scored_df
 
 
+# Trả về bảng tổng hợp 4 Góc phần tư và tập mẫu 1.000 điểm để vẽ biểu đồ phân tán
 @router.get("/quadrants")
 def get_quadrant_data():
-    """Returns 4 Quadrant summary table and sample scatter points for visualization."""
     df_quad = get_scored_df()
     q_sum = get_quadrant_summary(df_quad)
 
-    # Sample 1000 points for smooth charting
+    # Lấy mẫu ngẫu nhiên cố định 1.000 điểm giúp biểu đồ phân tán hiển thị mượt mà
     sample = df_quad.sample(n=min(1000, len(df_quad)), random_state=42)
     points = []
     for _, row in sample.iterrows():
@@ -61,9 +63,9 @@ def get_quadrant_data():
     }
 
 
+# Tính toán các chỉ số hiệu quả tài chính ROI phân tầng trực tiếp theo tham số giả định
 @router.post("/roi-simulate")
 def simulate_roi(params: RoiSimulateRequest):
-    """Calculates live Tiered Financial ROI metrics."""
     df_quad = get_scored_df()
     roi_res = calculate_tiered_roi(
         df_quad,

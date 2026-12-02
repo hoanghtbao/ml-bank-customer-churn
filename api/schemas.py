@@ -1,35 +1,35 @@
-"""
-Pydantic Schemas for BB Bank Customer Churn FastAPI Backend.
-Roleplay: BB Bank (France, Germany, Spain).
-"""
+# ==============================================================================
+# KHAI BÁO CẤU TRÚC DỮ LIỆU PYDANTIC (SCHEMAS) CHO BACKEND FASTAPI
+# Miền nghiệp vụ: Ngân hàng Bán lẻ BB Bank (Pháp, Đức, Tây Ban Nha).
+# ==============================================================================
 
 from typing import Optional, List, Dict, Any
 from pydantic import BaseModel, Field
 
 
+# Dữ liệu đầu vào để chấm điểm rủi ro rời bỏ cho một khách hàng đơn lẻ
 class CustomerProfileInput(BaseModel):
-    """Input payload for scoring an individual customer."""
-    CustomerId: Optional[int] = Field(default=15700001, description="Customer unique ID")
-    Surname: str = Field(default="Müller", description="Customer surname")
-    CreditScore: int = Field(default=680, ge=350, le=850, description="Credit score (350-850)")
-    Geography: str = Field(default="Germany", description="Country: France, Germany, or Spain")
-    Gender: str = Field(default="Male", description="Gender: Male or Female")
-    Age: int = Field(default=45, ge=18, le=100, description="Age in years")
-    Tenure: int = Field(default=5, ge=0, le=10, description="Tenure in years")
-    Balance: float = Field(default=120000.0, ge=0.0, description="Account balance in EUR")
-    NumOfProducts: int = Field(default=2, ge=1, le=4, description="Number of products held")
-    HasCrCard: int = Field(default=1, ge=0, le=1, description="Credit card holder (0 or 1)")
-    IsActiveMember: int = Field(default=1, ge=0, le=1, description="Active status (0 or 1)")
-    EstimatedSalary: float = Field(default=90000.0, ge=0.0, description="Estimated annual salary in EUR")
-    Satisfaction_Score: Optional[int] = Field(default=3, ge=1, le=5, description="Survey satisfaction score")
-    Card_Type: Optional[str] = Field(default="DIAMOND", description="Card tier: SILVER, GOLD, PLATINUM, DIAMOND")
-    Point_Earned: Optional[int] = Field(default=600, ge=0, description="Loyalty points earned")
-    Complain: Optional[int] = Field(default=0, ge=0, le=1, description="Open complaint flag (0 or 1)")
-    rm_name: Optional[str] = Field(default="Hoàng Hữu Bảo (Senior RM)", description="Relationship Manager name")
+    CustomerId: Optional[int] = Field(default=15700001, description="Mã định danh khách hàng")
+    Surname: str = Field(default="Müller", description="Họ khách hàng")
+    CreditScore: int = Field(default=680, ge=350, le=850, description="Điểm tín dụng (350-850)")
+    Geography: str = Field(default="Germany", description="Quốc gia: France, Germany hoặc Spain")
+    Gender: str = Field(default="Male", description="Giới tính: Male hoặc Female")
+    Age: int = Field(default=45, ge=18, le=100, description="Độ tuổi khách hàng")
+    Tenure: int = Field(default=5, ge=0, le=10, description="Số năm gắn bó với ngân hàng")
+    Balance: float = Field(default=120000.0, ge=0.0, description="Số dư tài khoản (EUR)")
+    NumOfProducts: int = Field(default=2, ge=1, le=4, description="Số lượng sản phẩm đang sử dụng")
+    HasCrCard: int = Field(default=1, ge=0, le=1, description="Sở hữu thẻ tín dụng (0 hoặc 1)")
+    IsActiveMember: int = Field(default=1, ge=0, le=1, description="Trạng thái hoạt động tích cực (0 hoặc 1)")
+    EstimatedSalary: float = Field(default=90000.0, ge=0.0, description="Thu nhập ước tính hàng năm (EUR)")
+    Satisfaction_Score: Optional[int] = Field(default=3, ge=1, le=5, description="Điểm khảo sát mức độ hài lòng")
+    Card_Type: Optional[str] = Field(default="DIAMOND", description="Hạng thẻ: SILVER, GOLD, PLATINUM, DIAMOND")
+    Point_Earned: Optional[int] = Field(default=600, ge=0, description="Điểm thưởng tích lũy")
+    Complain: Optional[int] = Field(default=0, ge=0, le=1, description="Cờ khiếu nại chưa xử lý (0 hoặc 1)")
+    rm_name: Optional[str] = Field(default="Chuyên viên RM BB Bank", description="Tên chuyên viên quan hệ khách hàng (RM)")
 
 
+# Dữ liệu trả về cho yêu cầu chấm điểm đơn lẻ và tư vấn giữ chân khách hàng
 class SinglePredictionResponse(BaseModel):
-    """Response payload for single customer prediction and decision support."""
     CustomerId: int
     Surname: str
     churn_probability: float
@@ -47,16 +47,16 @@ class SinglePredictionResponse(BaseModel):
     engineered_features: Dict[str, Any]
 
 
+# Dữ liệu đầu vào cho bài toán mô phỏng độ nhạy giả định (What-If)
 class WhatIfRequest(BaseModel):
-    """Request payload for What-If sensitivity simulation."""
     customer: CustomerProfileInput
     sim_is_active: int = Field(ge=0, le=1)
     sim_num_products: int = Field(ge=1, le=4)
     sim_balance: float = Field(ge=0.0)
 
 
+# Dữ liệu trả về cho bài toán mô phỏng giả định (What-If)
 class WhatIfResponse(BaseModel):
-    """Response payload for What-If sensitivity simulation."""
     original_probability: float
     simulated_probability: float
     delta_probability: float
@@ -64,8 +64,8 @@ class WhatIfResponse(BaseModel):
     recommendation_note: str
 
 
+# Dữ liệu đầu vào cho mô phỏng hiệu quả tài chính ROI phân tầng theo thời gian thực
 class RoiSimulateRequest(BaseModel):
-    """Payload for real-time Tiered ROI simulation."""
     vip_cost: float = Field(default=150.0, ge=10.0, le=1000.0)
     std_cost: float = Field(default=25.0, ge=5.0, le=500.0)
     vip_save_rate: float = Field(default=0.40, ge=0.05, le=0.95)
@@ -74,8 +74,41 @@ class RoiSimulateRequest(BaseModel):
     base_service_fee: float = Field(default=200.0, ge=0.0, le=2000.0)
 
 
+# Dữ liệu đầu vào để xuất danh sách khách hàng đã chấm điểm ra tệp Excel (.xlsx)
 class BatchExportExcelRequest(BaseModel):
-    """Payload for exporting scored portfolio rows into an office-formatted .xlsx file."""
     sheet_name: str = Field(default="Sheet1_Top_150")
     filter_summary: str = Field(default="Tất cả thị trường")
     records: List[Dict[str, Any]] = Field(default_factory=list)
+
+
+# Thông tin đăng nhập cho tài khoản nội bộ được cấp phép trên BB Bank DSS
+class LoginRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=120, description="Email tài khoản nội bộ được cấp phép")
+    password: str = Field(..., min_length=1, max_length=128, description="Mật khẩu tài khoản")
+    remember_me: bool = Field(default=False, description="Duy trì phiên đăng nhập trong 7 ngày")
+
+
+# Hồ sơ tài khoản vận hành trả về sau khi xác thực thành công
+class AuthUserProfile(BaseModel):
+    email: str
+    full_name: str
+    initials: str
+    role: str
+    department: str
+    clearance: str
+    permissions: List[str]
+
+
+# Phản hồi đăng nhập kèm mã phiên đã ký số và thông tin người dùng
+class LoginResponse(BaseModel):
+    authenticated: bool
+    access_token: str
+    token_type: str = "Bearer"
+    expires_in: int
+    user: AuthUserProfile
+
+
+# Phản hồi xác nhận đăng xuất phiên làm việc
+class LogoutResponse(BaseModel):
+    authenticated: bool = False
+    message: str

@@ -1,8 +1,4 @@
-"""
-Model Training and Multi-Scaler / Multi-Model Experimentation Module.
-Roleplay: BB Bank.
-Standard: CRISP-DM Phase 5 (Modeling) & Teacher Barem Alignment.
-"""
+# Module huấn luyện & so sánh 12 tổ hợp mô hình (4 thuật toán x 3 bộ chuẩn hóa) và Ablation Study.
 
 from typing import Dict, List, Tuple, Any
 import os
@@ -22,17 +18,19 @@ from sklearn.metrics import (
     accuracy_score, precision_score, recall_score, f1_score, roc_auc_score
 )
 
-# Standard feature definitions
+# 5 đặc trưng phân loại (dạng chữ) -> mã hóa One-Hot
 CATEGORICAL_FEATURES = [
     'Geography', 'Gender', 'Card_Type', 'Product_Holding_Risk_Tier', 'Age_Lifecycle_Stage'
 ]
 
+# 14 đặc trưng số & nhị phân (không có Complain để chống rò rỉ dữ liệu) -> chuẩn hóa bằng Scaler
 NUMERIC_FEATURES = [
     'CreditScore', 'Age', 'Tenure', 'Balance', 'NumOfProducts', 'HasCrCard',
     'IsActiveMember', 'EstimatedSalary', 'Satisfaction_Score', 'Point_Earned',
     'IsZeroBalance', 'Balance_To_Salary_Ratio', 'Products_Per_Tenure', 'Engagement_Score'
 ]
 
+# 3 bộ chuẩn hóa biến số dùng để so sánh trong Pipeline
 SCALERS = {
     'StandardScaler': StandardScaler(),
     'MinMaxScaler': MinMaxScaler(),
@@ -40,12 +38,12 @@ SCALERS = {
 }
 
 
+# Hàm tạo bộ tiền xử lý ColumnTransformer (chuẩn hóa cột số + mã hóa One-Hot cột chữ)
 def build_preprocessor(
     scaler_name: str = 'StandardScaler',
     numeric_cols: List[str] = None,
     categorical_cols: List[str] = None
 ) -> ColumnTransformer:
-    """Creates a ColumnTransformer with specified scaler and one-hot encoder."""
     if numeric_cols is None:
         numeric_cols = NUMERIC_FEATURES
     if categorical_cols is None:
@@ -60,8 +58,8 @@ def build_preprocessor(
     )
 
 
+# Hàm khởi tạo danh sách 4 thuật toán phân loại: LogisticRegression, DecisionTree, RandomForest, XGBoost
 def get_model_catalog(random_state: int = 42) -> Dict[str, Any]:
-    """Returns the dictionary of 4 competitive candidate classifiers."""
     return {
         'LogisticRegression': LogisticRegression(max_iter=1000, random_state=random_state),
         'DecisionTree': DecisionTreeClassifier(max_depth=6, min_samples_split=20, random_state=random_state),
@@ -70,6 +68,7 @@ def get_model_catalog(random_state: int = 42) -> Dict[str, Any]:
     }
 
 
+# Hàm huấn luyện và đánh giá cả 12 tổ hợp (4 mô hình x 3 Scaler), trả về df_result, df_if_values và 12 Pipeline đã train
 def evaluate_models_and_scalers(
     train_df: pd.DataFrame,
     val_df: pd.DataFrame,
@@ -78,18 +77,12 @@ def evaluate_models_and_scalers(
     k_best: int = 15,
     random_state: int = 42
 ) -> Tuple[pd.DataFrame, pd.DataFrame, Dict[str, Pipeline]]:
-    """
-    Trains and evaluates all (Model, Scaler) pairs.
-    Produces:
-    1. df_result: Train vs Validation metrics for overfitting diagnosis (teacher barem).
-    2. df_if_values: Feature importances across models (with 'Omitted' for linear models).
-    3. pipelines: Dictionary of trained pipelines.
-    """
     if numeric_cols is None:
         numeric_cols = NUMERIC_FEATURES
     if categorical_cols is None:
         categorical_cols = CATEGORICAL_FEATURES
 
+    # Tách đặc trưng đầu vào X và biến mục tiêu y ('Exited')
     feature_cols = numeric_cols + categorical_cols
     X_train = train_df[feature_cols]
     y_train = train_df['Exited']
@@ -101,10 +94,12 @@ def evaluate_models_and_scalers(
     trained_pipelines = {}
     fi_dict = {}
 
+    # Chạy vòng lặp 4 mô hình x 3 bộ chuẩn hóa = 12 tổ hợp
     for model_name, model in models.items():
         for scaler_name in SCALERS.keys():
             preprocessor = build_preprocessor(scaler_name, numeric_cols, categorical_cols)
-            
+
+            # Đóng gói thành Pipeline chống rò rỉ dữ liệu và huấn luyện trên tập Train
             steps = [('preprocessor', preprocessor)]
             if k_best and k_best < len(feature_cols):
                 steps.append(('select_k_best', SelectKBest(score_func=f_classif, k=k_best)))
@@ -113,13 +108,13 @@ def evaluate_models_and_scalers(
             pipeline = Pipeline(steps)
             pipeline.fit(X_train, y_train)
 
-            # Predictions
+            # Dự đoán nhãn và xác suất trên tập Train và Validation
             train_preds = pipeline.predict(X_train)
             train_probs = pipeline.predict_proba(X_train)[:, 1]
             val_preds = pipeline.predict(X_val)
             val_probs = pipeline.predict_proba(X_val)[:, 1]
 
-            # Metrics
+            # Tính các chỉ số đánh giá để so sánh Train vs Validation (kiểm tra Overfitting)
             train_acc = accuracy_score(y_train, train_preds)
             val_acc = accuracy_score(y_val, val_preds)
             train_prec = precision_score(y_train, train_preds, zero_division=0)
@@ -149,17 +144,16 @@ def evaluate_models_and_scalers(
                 'Val ROC-AUC': round(val_auc, 4)
             })
 
-            # Feature importances for StandardScaler version
+            # Lấy trọng số đặc trưng (Feature Importances) của các mô hình dạng cây
             if scaler_name == 'StandardScaler':
                 if hasattr(model, 'feature_importances_'):
-                    # Retrieve transformed feature names
                     if 'select_k_best' in pipeline.named_steps:
                         mask = pipeline.named_steps['select_k_best'].get_support()
                         raw_features = pipeline.named_steps['preprocessor'].get_feature_names_out()
                         selected_features = raw_features[mask]
                     else:
                         selected_features = pipeline.named_steps['preprocessor'].get_feature_names_out()
-                    
+
                     fi_series = pd.Series(model.feature_importances_, index=selected_features)
                     fi_dict[model_name] = fi_series
                 else:
@@ -167,7 +161,7 @@ def evaluate_models_and_scalers(
 
     df_result = pd.DataFrame(results)
 
-    # Format df_if_values
+    # Tạo bảng trọng số đặc trưng df_if_values
     df_if_values = pd.DataFrame()
     for m_name, fi in fi_dict.items():
         if isinstance(fi, pd.Series):
@@ -178,18 +172,12 @@ def evaluate_models_and_scalers(
     return df_result, df_if_values, trained_pipelines
 
 
+# Hàm chạy 4 kịch bản Nghiên cứu Triệt tiêu (Ablation Study: A, A1, A2, B) trên XGBoost để kiểm chứng rò rỉ và công bằng AI
 def run_ablation_study(
     train_df: pd.DataFrame,
     val_df: pd.DataFrame,
     random_state: int = 42
 ) -> pd.DataFrame:
-    """
-    Executes the 4 Core Ablation Scenarios:
-    - Scenario A: Standard Early-Warning Proactive Model (Without Complain)
-    - Scenario A1: Strict Model (Without Complain and Without Satisfaction_Score)
-    - Scenario A2: AI Fairness Model (Without Complain and Without Gender)
-    - Scenario B: Target Leakage Benchmark (With Complain included)
-    """
     scenarios = [
         {
             'Scenario': 'Scenario A (Proactive Champion)',
@@ -219,6 +207,7 @@ def run_ablation_study(
 
     ablation_results = []
 
+    # Huấn luyện và đánh giá lần lượt từng kịch bản A, A1, A2, B
     for sc in scenarios:
         pre = build_preprocessor('StandardScaler', sc['num_cols'], sc['cat_cols'])
         model = XGBClassifier(n_estimators=120, max_depth=5, learning_rate=0.08, eval_metric='logloss', random_state=random_state)

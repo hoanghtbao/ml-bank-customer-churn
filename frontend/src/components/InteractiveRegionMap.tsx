@@ -81,10 +81,10 @@ export default function InteractiveRegionMap() {
       aria-label="Bản đồ giám sát 3 thị trường Châu Âu"
       className="relative overflow-hidden bg-white dark:bg-[#091426] border border-slate-200/90 dark:border-slate-800 rounded-3xl p-5 sm:p-7 mb-7 text-slate-900 dark:text-white shadow-sm dark:shadow-2xl transition-colors duration-200"
     >
-      {/* Subtle Grid Pattern */}
+      {/* Họa tiết lưới nền nhẹ */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#cbd5e125_1px,transparent_1px),linear-gradient(to_bottom,#cbd5e125_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#1e293b18_1px,transparent_1px),linear-gradient(to_bottom,#1e293b18_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none" />
 
-      {/* HEADER BAR */}
+      {/* Thanh tiêu đề bản đồ */}
       <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4 pb-4 border-b border-slate-200/80 dark:border-slate-800/90">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2 mb-1.5">
@@ -110,7 +110,7 @@ export default function InteractiveRegionMap() {
           </p>
         </div>
 
-        {/* MAP TILE SWITCHER — Single-row compact segmented track */}
+        {/* Bộ chọn nền bản đồ (Sáng, OSM, Vệ tinh, Tối) */}
         <div
           role="group"
           aria-label="Chọn nền bản đồ"
@@ -145,7 +145,7 @@ export default function InteractiveRegionMap() {
         </div>
       </div>
 
-      {/* UNIFIED MAP CONTROL TOOLBAR — Left: Market Pills | Right: Camera & GeoJSON */}
+      {/* Thanh điều khiển bản đồ: Trái chọn quốc gia | Phải đặt lại góc nhìn và bật/tắt GeoJSON */}
       <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 mb-5 bg-slate-50/90 dark:bg-slate-900/80 px-3 py-2.5 rounded-2xl border border-slate-200/90 dark:border-slate-800/90">
         <div className="flex flex-wrap xl:flex-nowrap items-center gap-1.5 min-w-0">
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 hidden sm:inline-flex items-center gap-1.5 mr-1 whitespace-nowrap shrink-0">
@@ -260,9 +260,9 @@ export default function InteractiveRegionMap() {
         </div>
       </div>
 
-      {/* MAIN MAP CANVAS + RIGHT-SIDE COUNTRY & 4-QUADRANTS PANEL */}
+      {/* Khung chính: Bản đồ bên trái và bảng chỉ số 4 Góc phần tư bên phải */}
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* LEFT 7/8 COLS: REACT-LEAFLET MAP */}
+        {/* Cột trái: Khung hiển thị bản đồ Leaflet */}
         <div className="lg:col-span-7 xl:col-span-8 rounded-2xl border border-slate-200 dark:border-slate-700/80 overflow-hidden shadow-md dark:shadow-2xl relative min-h-[520px] bg-slate-100 dark:bg-slate-950 flex flex-col">
           <LeafletMapInner
             mapStyle={mapStyle}
@@ -273,7 +273,7 @@ export default function InteractiveRegionMap() {
             theme={theme}
           />
 
-          {/* Bottom Map Legend */}
+          {/* Chú giải 3 quốc gia góc dưới trái bản đồ */}
           <div className="absolute bottom-3 left-3 z-20 bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700/80 px-3.5 py-2 rounded-xl shadow-lg backdrop-blur-md text-[10px] text-slate-800 dark:text-slate-200 flex flex-wrap items-center gap-3">
             <span className="flex items-center gap-1.5 font-bold">
               <span className="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block" />
@@ -290,11 +290,11 @@ export default function InteractiveRegionMap() {
           </div>
         </div>
 
-        {/* RIGHT 5/4 COLS: COUNTRY SUMMARY & 4-QUADRANT BREAKDOWN */}
+        {/* Cột phải: Tóm tắt quốc gia đang chọn và cơ cấu 4 Góc phần tư */}
         <div className="lg:col-span-5 xl:col-span-4 flex flex-col justify-between">
           <div className="bg-slate-50/70 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs dark:shadow-lg relative overflow-hidden flex-1 flex flex-col justify-between transition-colors">
             <div>
-              {/* 1. Selected Country Header */}
+              {/* 1. Tiêu đề quốc gia đang chọn */}
               <div className="flex items-center justify-between gap-2 mb-3">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
@@ -321,7 +321,7 @@ export default function InteractiveRegionMap() {
                 )}
               </div>
 
-              {/* Country Real CSV Metrics Grid */}
+              {/* Lưới 4 chỉ số thống kê thực tế theo quốc gia */}
               <div className="grid grid-cols-2 gap-2 text-xs mb-4 tabular-nums">
                 <div className="bg-white dark:bg-slate-950/80 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
                   <div className="text-slate-500 dark:text-slate-400 text-[9px] font-bold uppercase">
@@ -378,7 +378,7 @@ export default function InteractiveRegionMap() {
                 </div>
               </div>
 
-              {/* 2. Breakdown of 4 Quadrants inside this Country */}
+              {/* 2. Phân rã 4 Góc phần tư trong quốc gia đang chọn */}
               <div className="border-t border-slate-200 dark:border-slate-800 pt-3">
                 <div className="text-[10px] font-bold text-blue-700 dark:text-blue-400 uppercase tracking-wider mb-2 flex items-center justify-between">
                   <span className="flex items-center gap-1">
@@ -432,7 +432,7 @@ export default function InteractiveRegionMap() {
                   })}
                 </div>
 
-                {/* Selected Quadrant Strategy Box */}
+                {/* Khung hành động chiến lược cho góc phần tư đang chọn */}
                 <div className="p-3 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">
                   <div className="font-bold text-slate-900 dark:text-white mb-0.5 flex items-center justify-between gap-2">
                     <span>Đề xuất {activeQuadrant.title}:</span>
@@ -445,7 +445,7 @@ export default function InteractiveRegionMap() {
               </div>
             </div>
 
-            {/* Deep-dive Link Button */}
+            {/* Nút dẫn sang trang Báo cáo Điều hành chi tiết */}
             <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800/80">
               <Link
                 href="/dashboard"

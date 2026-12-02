@@ -1,6 +1,4 @@
-/**
- * API client for BB Bank FastAPI Backend.
- */
+// Hàm gọi API dùng chung tới máy chủ Backend FastAPI của BB Bank
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 

@@ -11,8 +11,8 @@ EXPECTED_COLUMNS = [
     "Satisfaction Score", "Card Type", "Point Earned"
 ]
 
+# Kiểm tra toàn bộ thư viện Python thiết yếu đã được cài đặt và import thành công
 def test_python_packages_importable():
-    """Verify all required libraries are installed and importable."""
     import numpy as np
     import scipy
     import statsmodels
@@ -34,14 +34,14 @@ def test_python_packages_importable():
     assert shap.__version__ is not None
     assert fastapi.__version__ is not None
 
+# Kiểm tra tệp dữ liệu gốc tồn tại trong data/raw/ và không bị rỗng
 def test_raw_data_file_exists():
-    """Verify raw data is stored in data/raw/ and is non-empty."""
     assert os.path.exists(EXPECTED_RAW_PATH), f"Missing raw dataset at {EXPECTED_RAW_PATH}"
     file_size = os.path.getsize(EXPECTED_RAW_PATH)
     assert file_size > 800000, f"Raw data file size seems smaller than expected: {file_size} bytes"
 
+# Kiểm tra dữ liệu gốc có đúng 10.000 dòng, 18 cột và khóa khách hàng hợp lệ
 def test_raw_data_schema_and_integrity():
-    """Verify raw dataset has exact 10,000 rows, 18 columns, and valid keys."""
     df = pd.read_csv(EXPECTED_RAW_PATH)
     assert df.shape == (10000, 18), f"Expected shape (10000, 18), got {df.shape}"
     assert list(df.columns) == EXPECTED_COLUMNS, "Columns do not match expected 18 columns"

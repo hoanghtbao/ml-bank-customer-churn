@@ -1,18 +1,14 @@
-"""
-Module: src.data.load_data
-Description: Data loading, schema validation, and column categorization
-for BB Bank Customer Churn DSS (Customer-Churn-Records.csv).
-"""
+# Module nạp dữ liệu thô, kiểm tra lược đồ cột và kiểm toán sơ bộ chất lượng dữ liệu BB Bank.
 
 import os
 from typing import Dict, List, Tuple
 import pandas as pd
 import numpy as np
 
-# Default relative paths
+# Đường dẫn mặc định tới tập dữ liệu thô bất biến
 RAW_DATA_PATH = os.path.join("data", "raw", "Customer-Churn-Records.csv")
 
-# Exact schema specification for Customer-Churn-Records.csv
+# Danh sách chuẩn xác 18 cột bắt buộc của tệp Customer-Churn-Records.csv
 RAW_COLUMNS_18: List[str] = [
     "RowNumber", "CustomerId", "Surname", "CreditScore", "Geography",
     "Gender", "Age", "Tenure", "Balance", "NumOfProducts", "HasCrCard",
@@ -20,14 +16,14 @@ RAW_COLUMNS_18: List[str] = [
     "Satisfaction Score", "Card Type", "Point Earned"
 ]
 
-# Standardized column name mapping (removing whitespace for safe code access)
+# Ánh xạ đổi tên 3 cột chứa dấu cách sang định dạng snake_case để tránh lỗi cú pháp
 COLUMN_RENAME_MAP: Dict[str, str] = {
     "Satisfaction Score": "Satisfaction_Score",
     "Card Type": "Card_Type",
     "Point Earned": "Point_Earned"
 }
 
-# Categorization of columns by banking domain role
+# Phân nhóm 18 cột theo vai trò nghiệp vụ ngân hàng
 COLUMN_GROUPS = {
     "identifiers": ["RowNumber", "CustomerId", "Surname"],
     "demographics": ["Geography", "Gender", "Age"],
@@ -38,32 +34,14 @@ COLUMN_GROUPS = {
 }
 
 
+# Hàm nạp tệp dữ liệu gốc CSV, kiểm tra đủ 18 cột và tùy chọn chuẩn hóa tên cột
 def load_raw_dataset(file_path: str = RAW_DATA_PATH, standardize_names: bool = False) -> pd.DataFrame:
-    """
-    Loads the raw Customer-Churn-Records dataset and optionally standardizes column names.
-
-    Parameters:
-    -----------
-    file_path : str
-        Path to the CSV file.
-    standardize_names : bool, default=False
-        If True, renames columns with spaces ('Satisfaction Score' -> 'Satisfaction_Score', etc.)
-
-    Returns:
-    --------
-    pd.DataFrame: Loaded dataset.
-
-    Raises:
-    -------
-    FileNotFoundError: If the file does not exist at file_path.
-    ValueError: If column names or row count do not match the expected dataset schema.
-    """
     if not os.path.exists(file_path):
         raise FileNotFoundError(f"Dataset file not found at: {file_path}")
 
     df = pd.read_csv(file_path)
 
-    # Validate column list
+    # Kiểm tra đủ toàn bộ 18 cột theo lược đồ chuẩn
     missing_cols = set(RAW_COLUMNS_18) - set(df.columns)
     if missing_cols:
         raise ValueError(f"Dataset is missing expected columns: {missing_cols}")
@@ -74,12 +52,9 @@ def load_raw_dataset(file_path: str = RAW_DATA_PATH, standardize_names: bool = F
     return df
 
 
+# Hàm kiểm toán sơ bộ toàn vẹn dữ liệu thô (khuyết thiếu, trùng lặp, lỗi font, số dư 0, tương quan Complain)
 def audit_raw_data_integrity(df: pd.DataFrame) -> Dict[str, any]:
-    """
-    Performs a non-destructive preliminary audit of dataset integrity,
-    returning key statistics and anomaly flags.
-    """
-    # Check for standardized vs raw column names
+    # Hỗ trợ cả tên cột gốc lẫn tên cột đã chuẩn hóa snake_case
     col_surname = "Surname"
     col_has_crcard = "HasCrCard"
     col_balance = "Balance"
@@ -87,16 +62,16 @@ def audit_raw_data_integrity(df: pd.DataFrame) -> Dict[str, any]:
     col_exited = "Exited"
     col_card_type = "Card_Type" if "Card_Type" in df.columns else "Card Type"
 
-    # Identify special characters in surname (e.g. '?')
+    # Đếm số dòng họ khách hàng bị lỗi ký tự đặc biệt '?'
     surname_corrupted_count = int(df[col_surname].str.contains(r"\?", na=False).sum())
 
-    # Check HasCrCard == 0 but has Card Type
+    # Đếm số hồ sơ không có thẻ tín dụng (HasCrCard == 0) nhưng vẫn có hạng thẻ thành viên Card_Type
     mismatched_card_count = int(((df[col_has_crcard] == 0) & (df[col_card_type].notnull())).sum())
 
-    # Zero-balance count
+    # Đếm số tài khoản có số dư bằng 0 EUR
     zero_balance_count = int((df[col_balance] == 0).sum())
 
-    # Concordance between Complain and Exited
+    # Đếm mức độ trùng khớp giữa Complain và biến mục tiêu Exited
     complain_exit_match_count = int((df[col_complain] == df[col_exited]).sum())
 
     total_rows = len(df)

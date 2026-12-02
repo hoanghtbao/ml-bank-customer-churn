@@ -32,7 +32,7 @@ Nhằm khắc phục triệt để hiện tượng rò rỉ dữ liệu và quá
 - **Họ Thuật toán Đánh giá:** `LogisticRegression`, `DecisionTree`, `RandomForest`, và `XGBoost`.
 
 ### Bảng Kết quả Huấn luyện & Chẩn đoán Quá khớp (`df_result`):
-*(Được thiết kế bám sát barem đối chiếu Train vs Validation của Giảng viên để kiểm soát Overfitting)*
+*(Đối chiếu đồng thời chỉ số trên tập Train và Validation để kiểm soát quá khớp Overfitting)*
 
 | Mô hình (Model) | Bộ Chuẩn hóa (Scaler) | Train Accuracy | Val Accuracy | Train F1 | Val F1 | Train ROC-AUC | Val ROC-AUC | Chẩn đoán Quá khớp (Overfitting Diagnosis) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -57,7 +57,7 @@ Nhằm khắc phục triệt để hiện tượng rò rỉ dữ liệu và quá
 
 ## 3. BẢNG TẦM QUAN TRỌNG ĐẶC TRƯNG (`df_if_values`)
 
-Tuân thủ quy chuẩn học thuật của giảng viên, bảng `df_if_values` phản ánh trọng số đóng góp của các đặc trưng trên các mô hình dạng cây, đồng thời điền nhãn `'Omitted'` đối với mô hình hồi quy logistic:
+Bảng `df_if_values` phản ánh trọng số đóng góp của các đặc trưng trên các mô hình dạng cây, đồng thời ghi nhận nhãn `'Omitted'` đối với mô hình hồi quy logistic không có thuộc tính `feature_importances_`:
 
 | Đặc trưng (Feature Transformed) | XGBoost Importance | RandomForest Importance | DecisionTree Importance | LogisticRegression |
 | :--- | :---: | :---: | :---: | :---: |

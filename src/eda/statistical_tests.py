@@ -1,8 +1,4 @@
-"""
-Module: src.eda.statistical_tests
-Description: Rigorous statistical testing, effect sizes, Weight of Evidence (WOE),
-Information Value (IV), and Variance Inflation Factor (VIF) for enterprise banking EDA.
-"""
+# Module kiểm định thống kê giả thuyết, đo độ lớn tác động (Effect Size), WOE/IV, VIF và hiệu chỉnh Holm-Bonferroni.
 
 from typing import Dict, List, Tuple, Union
 import numpy as np
@@ -11,10 +7,8 @@ from scipy import stats
 from sklearn.linear_model import LinearRegression
 
 
+# Hàm kiểm định Chi-Square độc lập và tính hệ số tác động Cramér's V cho biến phân loại
 def calculate_categorical_association(df: pd.DataFrame, feature: str, target: str = "Exited") -> Dict[str, Union[float, str]]:
-    """
-    Computes Chi-Square test of independence and Cramér's V effect size.
-    """
     contingency = pd.crosstab(df[feature], df[target])
     chi2, p_val, dof, _ = stats.chi2_contingency(contingency)
 
@@ -34,11 +28,8 @@ def calculate_categorical_association(df: pd.DataFrame, feature: str, target: st
     }
 
 
+# Hàm kiểm định khác biệt biến liên tục giữa nhóm Ở lại và Rời bỏ (Welch T-test, Mann-Whitney U, Cohen's d)
 def calculate_continuous_difference(df: pd.DataFrame, feature: str, target: str = "Exited") -> Dict[str, Union[float, str]]:
-    """
-    Computes Welch's T-test (parametric), Mann-Whitney U (non-parametric),
-    Cohen's d, and Rank-Biserial correlation effect sizes.
-    """
     group0 = df[df[target] == 0][feature].dropna()
     group1 = df[df[target] == 1][feature].dropna()
 
@@ -46,17 +37,17 @@ def calculate_continuous_difference(df: pd.DataFrame, feature: str, target: str 
     mean0, mean1 = float(np.mean(group0)), float(np.mean(group1))
     var0, var1 = float(np.var(group0, ddof=1)), float(np.var(group1, ddof=1))
 
-    # Welch's t-test (unequal variances)
+    # Kiểm định Welch's t-test (không giả định phương sai hai nhóm bằng nhau)
     t_stat, t_pval = stats.ttest_ind(group1, group0, equal_var=False)
 
-    # Mann-Whitney U test
+    # Kiểm định phi tham số Mann-Whitney U (an toàn với phân phối lệch hoặc hai đỉnh)
     u_stat, u_pval = stats.mannwhitneyu(group1, group0, alternative="two-sided")
 
-    # Cohen's d (pooled standard deviation)
+    # Tính hệ số ảnh hưởng Cohen's d theo độ lệch chuẩn gộp
     pooled_sd = np.sqrt(((n0 - 1) * var0 + (n1 - 1) * var1) / (n0 + n1 - 2))
     cohens_d = (mean1 - mean0) / pooled_sd if pooled_sd > 0 else 0.0
 
-    # Rank-biserial correlation
+    # Tính hệ số tương quan hạng Rank-biserial
     r_rb = 1.0 - (2.0 * u_stat) / (n0 * n1) if (n0 * n1) > 0 else 0.0
 
     return {
@@ -73,14 +64,11 @@ def calculate_continuous_difference(df: pd.DataFrame, feature: str, target: str 
     }
 
 
+# Hàm tính trọng số bằng chứng WOE và giá trị thông tin IV (xếp hạng sức mạnh dự báo chuẩn ngân hàng)
 def calculate_woe_iv(df: pd.DataFrame, feature: str, target: str = "Exited", bins: int = 10) -> Tuple[pd.DataFrame, float]:
-    """
-    Calculates Weight of Evidence (WOE) and Information Value (IV)
-    standardized for credit & churn risk rating.
-    """
     data = df[[feature, target]].copy()
 
-    # If numeric with more than bins unique values, bin it
+    # Nếu là biến số liên tục có nhiều giá trị phân biệt thì chia khoảng phân vị (qcut)
     if pd.api.types.is_numeric_dtype(data[feature]) and data[feature].nunique() > bins:
         try:
             data["binned"] = pd.qcut(data[feature], q=bins, duplicates="drop")
@@ -98,7 +86,7 @@ def calculate_woe_iv(df: pd.DataFrame, feature: str, target: str = "Exited", bin
     ).reset_index()
     grouped["good"] = grouped["total"] - grouped["bad"]
 
-    # Laplace smoothing to avoid division by zero or log of zero
+    # Cộng hệ số làm trơn Laplace (0.5) để tránh chia cho 0 hoặc log(0)
     eps = 0.5
     grouped["dist_good"] = (grouped["good"] + eps) / (total_good + 2 * eps)
     grouped["dist_bad"] = (grouped["bad"] + eps) / (total_bad + 2 * eps)
@@ -112,12 +100,8 @@ def calculate_woe_iv(df: pd.DataFrame, feature: str, target: str = "Exited", bin
     return grouped, total_iv
 
 
+# Hàm tính hệ số phóng đại phương sai VIF = 1 / (1 - R^2) để kiểm tra đa cộng tuyến giữa các biến số
 def calculate_vif_dataframe(df: pd.DataFrame, numeric_features: List[str]) -> pd.DataFrame:
-    """
-    Computes Variance Inflation Factor (VIF) using linear regression (R^2),
-    completely avoiding external DLL load issues.
-    Formula: VIF_i = 1 / (1 - R_i^2)
-    """
     X = df[numeric_features].dropna().values
     vif_data = []
 
@@ -125,7 +109,7 @@ def calculate_vif_dataframe(df: pd.DataFrame, numeric_features: List[str]) -> pd
         y_i = X[:, i]
         X_other = np.delete(X, i, axis=1)
 
-        # Regress feature i on all other features to find R^2
+        # Hồi quy biến thứ i theo toàn bộ các biến còn lại để tìm R^2
         reg = LinearRegression().fit(X_other, y_i)
         r2 = reg.score(X_other, y_i)
 
@@ -135,13 +119,8 @@ def calculate_vif_dataframe(df: pd.DataFrame, numeric_features: List[str]) -> pd
     return pd.DataFrame(vif_data).sort_values("VIF", ascending=False).reset_index(drop=True)
 
 
+# Hàm hiệu chỉnh đa kiểm định Holm-Bonferroni nhằm kiểm soát sai số loại I trên danh sách p-value
 def apply_holm_bonferroni(p_values: List[float], alpha: float = 0.05) -> Tuple[np.ndarray, np.ndarray]:
-    """
-    Applies Holm-Bonferroni step-down correction on a list of p-values.
-    Returns:
-    --------
-    (reject: np.ndarray of bool, p_adjusted: np.ndarray of float)
-    """
     p_vals = np.asarray(p_values, dtype=float)
     m = len(p_vals)
     order = np.argsort(p_vals)
@@ -149,15 +128,15 @@ def apply_holm_bonferroni(p_values: List[float], alpha: float = 0.05) -> Tuple[n
     reverse_order[order] = np.arange(m)
 
     sorted_p = p_vals[order]
-    # Multipliers: m, m-1, m-2, ..., 1
+    # Hệ số nhân giảm dần: m, m-1, m-2, ..., 1
     multipliers = np.arange(m, 0, -1)
     adj_p = sorted_p * multipliers
 
-    # Ensure monotonicity: p_adj[i] = max(p_adj[i-1], p_adj[i])
+    # Đảm bảo tính đơn điệu tăng cho p-value sau hiệu chỉnh
     adj_p = np.maximum.accumulate(adj_p)
     adj_p = np.clip(adj_p, 0.0, 1.0)
 
-    # Reorder back
+    # Khôi phục thứ tự gốc của các biến
     p_adjusted = adj_p[reverse_order]
     reject = p_adjusted <= alpha
 

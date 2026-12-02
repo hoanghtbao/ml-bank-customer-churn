@@ -1,6 +1,7 @@
-"""
-Dashboard Router: Executive KPIs, cross-country outflows, product sweet spots, and demographics.
-"""
+# ==============================================================================
+# ROUTER TỔNG QUAN ĐIỀU HÀNH (EXECUTIVE DASHBOARD)
+# Cung cấp KPI kép, dòng vốn thất thoát theo quốc gia, đường cong sản phẩm và vòng đời tuổi.
+# ==============================================================================
 
 from fastapi import APIRouter
 import os
@@ -20,13 +21,14 @@ if not os.path.exists(DATA_PATH):
     DATA_PATH = os.path.join(PROJECT_ROOT, 'Customer-Churn-Records.csv')
 
 
+# Đọc tập dữ liệu đã làm sạch và tạo đặc trưng cho bảng điều khiển
 def get_df():
     return pd.read_csv(DATA_PATH)
 
 
+# Trả về các chỉ số KPI tổng quan và bảng tổng hợp chẩn đoán cho ban điều hành
 @router.get("/overview")
 def get_executive_overview():
-    """Returns top executive dual baseline KPIs and diagnostic aggregates."""
     df = get_df()
     total_cust = len(df)
     churners = int(df['Exited'].sum())
@@ -38,7 +40,7 @@ def get_executive_overview():
     avg_bal_churn = float(df[df['Exited'] == 1]['Balance'].mean())
     avg_bal_loyal = float(df[df['Exited'] == 0]['Balance'].mean())
 
-    # Country breakdown
+    # Phân rã tỷ lệ rời bỏ và số dư thất thoát theo từng quốc gia
     geo_stats = []
     for geo, grp in df.groupby('Geography'):
         g_tot = len(grp)
@@ -56,7 +58,7 @@ def get_executive_overview():
             "lost_balance_share_pct": round(g_lost_bal / lost_bal * 100, 2)
         })
 
-    # Product breakdown
+    # Phân rã tỷ lệ rời bỏ theo số lượng sản phẩm khách hàng nắm giữ
     prod_stats = []
     for prod, grp in df.groupby('NumOfProducts'):
         p_tot = len(grp)
@@ -67,7 +69,7 @@ def get_executive_overview():
             "churn_rate_pct": round(p_churn / p_tot * 100, 2)
         })
 
-    # Age groups breakdown
+    # Phân rã tỷ lệ rời bỏ theo nhóm tuổi và trạng thái hoạt động tích cực
     age_col = 'age_groups' if 'age_groups' in df.columns else 'Age_Lifecycle_Stage'
     age_stats = []
     if age_col in df.columns:

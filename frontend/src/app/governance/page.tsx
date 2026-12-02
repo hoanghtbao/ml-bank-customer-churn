@@ -4,10 +4,47 @@ import { useEffect, useState, useCallback } from "react";
 import PageHeader from "@/components/PageHeader";
 import ApiStatusState from "@/components/ApiStatusState";
 import FigureGallery from "@/components/FigureGallery";
+import { useTheme } from "@/components/AppShell";
 import { MODELING_FIGURES } from "@/lib/chartCatalog";
 import { fetchApi } from "@/lib/api";
 import { formatDecimal, formatViDisplay } from "@/lib/formatters";
-import { ShieldCheck, CheckCircle2, Cpu, FileText } from "lucide-react";
+import {
+  ShieldCheck,
+  CheckCircle2,
+  Cpu,
+  FileText,
+  BarChart3,
+  BookOpen,
+  Target,
+  ChevronDown,
+  ChevronUp,
+  Trophy,
+} from "lucide-react";
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ReferenceLine,
+} from "recharts";
+
+interface ModelComparisonRow {
+  label: string;
+  model: string;
+  scaler: string;
+  train_accuracy: number;
+  val_accuracy: number;
+  train_f1: number;
+  val_f1: number;
+  train_roc_auc: number;
+  val_roc_auc: number;
+  is_champion: boolean;
+  diagnosis: string;
+}
 
 interface DecileRow {
   Decile: number;
@@ -48,14 +85,66 @@ interface GovernanceResponse {
       joblib_version?: string;
     };
   };
+  model_comparison?: ModelComparisonRow[];
   decile_lift_table?: DecileRow[];
   ablation_studies?: AblationRow[];
 }
 
+type ComparisonMetric = "roc_auc" | "f1" | "accuracy";
+
+const METRIC_OPTIONS: {
+  id: ComparisonMetric;
+  label: string;
+  trainKey: keyof ModelComparisonRow;
+  valKey: keyof ModelComparisonRow;
+  domain: [number, number];
+  championRef: number;
+  isPct: boolean;
+}[] = [
+  {
+    id: "roc_auc",
+    label: "ROC-AUC (Chỉ số chọn Quán quân)",
+    trainKey: "train_roc_auc",
+    valKey: "val_roc_auc",
+    domain: [0.75, 1.0],
+    championRef: 0.8702,
+    isPct: false,
+  },
+  {
+    id: "f1",
+    label: "F1-Score",
+    trainKey: "train_f1",
+    valKey: "val_f1",
+    domain: [0.45, 0.75],
+    championRef: 0.5968,
+    isPct: false,
+  },
+  {
+    id: "accuracy",
+    label: "Accuracy (%)",
+    trainKey: "train_accuracy",
+    valKey: "val_accuracy",
+    domain: [0.8, 0.94],
+    championRef: 0.864,
+    isPct: true,
+  },
+];
+
 export default function GovernancePage() {
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
+
   const [data, setData] = useState<GovernanceResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [apiError, setApiError] = useState<string | null>(null);
+
+  const [selectedMetric, setSelectedMetric] = useState<ComparisonMetric>("roc_auc");
+  const [showFullTable, setShowFullTable] = useState<boolean>(true);
+  const [openNotes, setOpenNotes] = useState({
+    chart: true,
+    explanation: true,
+    strategy: true,
+  });
 
   const fetchGovernance = useCallback(() => {
     fetchApi("/api/governance/metadata")
@@ -94,18 +183,34 @@ export default function GovernancePage() {
   const meta = data.metadata || {};
   const testMetrics = meta.test_holdout_metrics || {};
   const runtime = meta.runtime_environment || {};
+  const modelComparison = data.model_comparison || [];
   const decileTable = data.decile_lift_table || [];
   const ablationTable = data.ablation_studies || [];
+
+  const activeMetricCfg =
+    METRIC_OPTIONS.find((m) => m.id === selectedMetric) || METRIC_OPTIONS[0];
+
+  const chartData = modelComparison.map((row) => ({
+    label: row.label,
+    model: row.model,
+    scaler: row.scaler,
+    trainVal: Number(row[activeMetricCfg.trainKey]),
+    valVal: Number(row[activeMetricCfg.valKey]),
+    isChampion: row.is_champion,
+  }));
+
+  const gridStroke = isDark ? "#1e293b" : "#e2e8f0";
+  const axisTickColor = isDark ? "#94a3b8" : "#475569";
 
   return (
     <div>
       <PageHeader
         category="AI Governance & Explainability"
         title="Quản Trị Mô Hình & Minh Bạch SHAP (Model Governance)"
-        subtitle="Nhật ký phiên bản xuất xưởng, khoảng tin cậy 95% Bootstrap CI, phân vị Decile Lift và kiểm soát đạo đức AI"
+        subtitle="So sánh 12 tổ hợp mô hình × bộ chuẩn hóa, khoảng tin cậy 95% Bootstrap CI, phân vị Decile Lift và kiểm soát đạo đức AI"
       />
 
-      {/* Structured Metadata Audit Cards */}
+      {/* 1. Thẻ kiểm toán siêu dữ liệu mô hình quán quân */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 shadow-xs transition-colors">
           <div className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-3 pb-2 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2">
@@ -159,8 +264,8 @@ export default function GovernancePage() {
               <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">v{runtime.joblib_version || "1.6.0"}</span>
             </div>
             <div className="flex justify-between py-1">
-              <span className="text-slate-500 dark:text-slate-400">Nền tảng:</span>
-              <span className="font-semibold text-slate-800 dark:text-slate-200">Windows x64 Enterprise</span>
+              <span className="text-slate-500 dark:text-slate-400">Khóa tái lập:</span>
+              <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">random_state = 42</span>
             </div>
           </div>
         </div>
@@ -195,7 +300,7 @@ export default function GovernancePage() {
         </div>
       </div>
 
-      {/* Untouched Test Holdout Metrics */}
+      {/* 2. Các chỉ số đánh giá trên tập Test kiểm thử độc lập */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 mb-8 shadow-xs transition-colors">
         <h2 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wide mb-1">
           2. Hiệu Năng Kiểm Thử Độc Lập 1 Lần (1-Time Untouched Test Holdout - 1.500 Khách Hàng)
@@ -247,10 +352,282 @@ export default function GovernancePage() {
         </div>
       </div>
 
-      {/* Decile Lift Table */}
+      {/* 3. Biểu đồ và bảng đối chuẩn tương tác 12 tổ hợp Mô hình × Bộ chuẩn hóa */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 mb-8 shadow-xs transition-colors">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wide flex items-center gap-2">
+              <Trophy className="w-4 h-4 text-amber-500 shrink-0" aria-hidden="true" />
+              <span>3. So Sánh Trực Quan 12 Tổ Hợp Mô Hình &times; Bộ Chuẩn Hóa (df_result)</span>
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              Đối chiếu đồng thời 4 thuật toán (XGBoost, RandomForest, LogisticRegression, DecisionTree) &times; 3 bộ chuẩn hóa (Standard, MinMax, Robust) trên Train (7.000 KH) và Validation (1.500 KH).
+            </p>
+          </div>
+
+          {/* Bộ chọn chỉ số đánh giá (ROC-AUC, F1, Accuracy) */}
+          <div
+            role="group"
+            aria-label="Chọn chỉ số so sánh 12 mô hình"
+            className="inline-flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800 self-start"
+          >
+            {METRIC_OPTIONS.map((opt) => {
+              const active = selectedMetric === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setSelectedMetric(opt.id)}
+                  aria-pressed={active}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                    active
+                      ? "bg-blue-600 text-white shadow-xs"
+                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Biểu đồ cột nhóm đối chiếu Train và Validation trên cả 12 tổ hợp */}
+        <div className="w-full h-[340px] bg-slate-50/70 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3 sm:p-4">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={chartData}
+              margin={{ top: 14, right: 16, left: 0, bottom: 38 }}
+              barGap={3}
+            >
+              <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
+              <XAxis
+                dataKey="label"
+                angle={-25}
+                textAnchor="end"
+                interval={0}
+                height={56}
+                tick={{ fill: axisTickColor, fontSize: 10.5, fontWeight: 600 }}
+              />
+              <YAxis
+                domain={activeMetricCfg.domain}
+                tick={{ fill: axisTickColor, fontSize: 11 }}
+                tickFormatter={(v: number) =>
+                  activeMetricCfg.isPct
+                    ? `${formatDecimal(v * 100, 0)}%`
+                    : formatDecimal(v, 2)
+                }
+              />
+              <Tooltip
+                cursor={{ fill: isDark ? "rgba(51, 65, 85, 0.35)" : "rgba(226, 232, 240, 0.55)" }}
+                contentStyle={{
+                  backgroundColor: isDark ? "#0f172a" : "#ffffff",
+                  borderColor: isDark ? "#334155" : "#cbd5e1",
+                  borderRadius: "12px",
+                  fontSize: "12px",
+                  color: isDark ? "#f8fafc" : "#0f172a",
+                }}
+                formatter={(value, name) => {
+                  const num = Number(value ?? 0);
+                  const formatted = activeMetricCfg.isPct
+                    ? `${formatDecimal(num * 100, 2)}%`
+                    : formatDecimal(num, 4);
+                  return [formatted, String(name)];
+                }}
+              />
+              <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "6px" }} />
+              <ReferenceLine
+                y={activeMetricCfg.championRef}
+                stroke="#10b981"
+                strokeDasharray="4 4"
+                strokeWidth={1.5}
+              />
+              <Bar
+                dataKey="trainVal"
+                name="Tập Huấn luyện (Train)"
+                fill="#94a3b8"
+                radius={[5, 5, 0, 0]}
+                maxBarSize={22}
+              />
+              <Bar
+                dataKey="valVal"
+                name="Tập Thẩm định (Validation)"
+                fill="#2563eb"
+                radius={[5, 5, 0, 0]}
+                maxBarSize={22}
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* 3 khối ghi chú có thể thu gọn (Biểu đồ -> Giải thích biểu đồ -> Ý nghĩa và chiến lược BB Bank) */}
+        <div className="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-3 text-xs leading-relaxed items-start">
+          <div className="lg:col-span-3 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/60 overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setOpenNotes((p) => ({ ...p, chart: !p.chart }))}
+              aria-expanded={openNotes.chart}
+              className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer"
+            >
+              <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <BarChart3 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                <span>Biểu đồ</span>
+              </span>
+              {openNotes.chart ? (
+                <ChevronUp className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+              )}
+            </button>
+            {openNotes.chart && (
+              <p className="px-3.5 pb-3 pt-1 text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800">
+                Biểu đồ cột nhóm song song đối chiếu đồng thời 12 tổ hợp (4 thuật toán &times; 3 bộ chuẩn hóa) giữa tập Train (cột xám) và tập Validation (cột xanh dương), kèm đường đứt nét xanh lá đánh dấu đỉnh hiệu năng Quán quân.
+              </p>
+            )}
+          </div>
+
+          <div className="lg:col-span-5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/60 overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setOpenNotes((p) => ({ ...p, explanation: !p.explanation }))}
+              aria-expanded={openNotes.explanation}
+              className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-slate-100/80 dark:hover:bg-slate-900 cursor-pointer"
+            >
+              <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <BookOpen className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" aria-hidden="true" />
+                <span>Giải thích biểu đồ</span>
+              </span>
+              {openNotes.explanation ? (
+                <ChevronUp className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+              )}
+            </button>
+            {openNotes.explanation && (
+              <ul className="px-3.5 pb-3 pt-1.5 space-y-1.5 text-[11.5px] text-slate-700 dark:text-slate-300 tabular-nums border-t border-slate-200/70 dark:border-slate-800">
+                <li className="flex items-start gap-1.5">
+                  <span className="text-indigo-600 dark:text-indigo-400 font-bold shrink-0">&bull;</span>
+                  <span>Cụm bên trái (<b>XGBoost</b>) dẫn đầu cả Val ROC-AUC (<b>0,8702</b>) lẫn Val F1 (<b>0,5968</b>), với độ lệch Train–Val Accuracy chỉ <b>2,94%</b> (không quá khớp).</span>
+                </li>
+                <li className="flex items-start gap-1.5">
+                  <span className="text-indigo-600 dark:text-indigo-400 font-bold shrink-0">&bull;</span>
+                  <span>Cụm thứ hai (<b>RandomForest</b>) đạt Val ROC-AUC <b>0,8687–0,8694</b> nhưng cột Train AUC (0,9470) cách xa cột Validation hơn XGBoost.</span>
+                </li>
+                <li className="flex items-start gap-1.5">
+                  <span className="text-indigo-600 dark:text-indigo-400 font-bold shrink-0">&bull;</span>
+                  <span>Hai cụm bên phải (<b>LogisticRegression</b> 0,8491–0,8505 và <b>DecisionTree</b> 0,8331–0,8398) thấp hơn rõ rệt do hạn chế mô hình hóa quan hệ phi tuyến.</span>
+                </li>
+              </ul>
+            )}
+          </div>
+
+          <div className="lg:col-span-4 rounded-xl border border-blue-200/80 dark:border-blue-900/60 bg-blue-50/75 dark:bg-blue-950/35 overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setOpenNotes((p) => ({ ...p, strategy: !p.strategy }))}
+              aria-expanded={openNotes.strategy}
+              className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-blue-100/60 dark:hover:bg-blue-950/60 cursor-pointer"
+            >
+              <span className="font-bold text-blue-900 dark:text-blue-300 flex items-center gap-1.5">
+                <Target className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                <span>Ý nghĩa và chiến lược BB Bank</span>
+              </span>
+              {openNotes.strategy ? (
+                <ChevronUp className="w-3.5 h-3.5 text-blue-500" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5 text-blue-500" aria-hidden="true" />
+              )}
+            </button>
+            {openNotes.strategy && (
+              <p className="px-3.5 pb-3 pt-1.5 text-slate-700 dark:text-slate-200 border-t border-blue-200/60 dark:border-blue-900/50">
+                Cung cấp bằng chứng định lượng chọn <b>XGBoost + StandardScaler</b> làm mô hình Quán quân đưa vào sản xuất (vừa chính xác nhất vừa ít quá khớp). Với các mô hình cây, 3 bộ chuẩn hóa cho kết quả đồng nhất, đảm bảo độ ổn định khi triển khai thực tế tại BB Bank.
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Bảng chi tiết 12 dòng có thể đóng mở */}
+        <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <span className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wide">
+              Bảng chi tiết 12 tổ hợp thực nghiệm (sắp xếp theo Val ROC-AUC giảm dần)
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowFullTable((prev) => !prev)}
+              aria-expanded={showFullTable}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+            >
+              <span>{showFullTable ? "Thu gọn bảng" : "Hiện đủ 12 dòng"}</span>
+              {showFullTable ? (
+                <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+
+          {showFullTable && (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs tabular-nums">
+                <thead className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold uppercase text-[10.5px]">
+                  <tr>
+                    <th className="p-2.5">Mô hình</th>
+                    <th className="p-2.5">Bộ chuẩn hóa</th>
+                    <th className="p-2.5 text-center">Train Acc</th>
+                    <th className="p-2.5 text-center">Val Acc</th>
+                    <th className="p-2.5 text-center">Train F1</th>
+                    <th className="p-2.5 text-center">Val F1</th>
+                    <th className="p-2.5 text-center">Train AUC</th>
+                    <th className="p-2.5 text-center">Val AUC</th>
+                    <th className="p-2.5">Chẩn đoán quá khớp</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+                  {modelComparison.map((row) => (
+                    <tr
+                      key={`${row.model}-${row.scaler}`}
+                      className={
+                        row.is_champion
+                          ? "bg-emerald-50/70 dark:bg-emerald-950/35 font-semibold text-slate-900 dark:text-white"
+                          : "hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+                      }
+                    >
+                      <td className="p-2.5 font-bold whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1.5">
+                          <span>{row.model}</span>
+                          {row.is_champion && (
+                            <span className="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-bold uppercase">
+                              Champion
+                            </span>
+                          )}
+                        </span>
+                      </td>
+                      <td className="p-2.5 font-mono text-[11px]">{row.scaler}</td>
+                      <td className="p-2.5 text-center font-mono">{formatDecimal(row.train_accuracy * 100, 2)}%</td>
+                      <td className="p-2.5 text-center font-mono">{formatDecimal(row.val_accuracy * 100, 2)}%</td>
+                      <td className="p-2.5 text-center font-mono">{formatDecimal(row.train_f1, 4)}</td>
+                      <td className="p-2.5 text-center font-mono font-semibold text-blue-700 dark:text-blue-400">
+                        {formatDecimal(row.val_f1, 4)}
+                      </td>
+                      <td className="p-2.5 text-center font-mono">{formatDecimal(row.train_roc_auc, 4)}</td>
+                      <td className="p-2.5 text-center font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                        {formatDecimal(row.val_roc_auc, 4)}
+                      </td>
+                      <td className="p-2.5 text-[11px] text-slate-600 dark:text-slate-400">{row.diagnosis}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* 4. Bảng phân vị tích lũy Decile Lift */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 mb-8 shadow-xs transition-colors">
         <h2 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wide mb-1">
-          3. Bảng Phân Vị Tích Lũy (Decile Gain &amp; Cumulative Lift Table)
+          4. Bảng Phân Vị Tích Lũy (Decile Gain &amp; Cumulative Lift Table)
         </h2>
         <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
           Chứng minh hiệu quả tiếp cận có trọng tâm: Decile 1 đạt hệ số Lift lên tới <b>3,97x</b>!
@@ -291,10 +668,10 @@ export default function GovernancePage() {
         </div>
       </div>
 
-      {/* Ablation Studies Matrix */}
+      {/* 5. Ma trận nghiên cứu cắt bỏ (Ablation Studies) */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 mb-8 shadow-xs transition-colors">
         <h2 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wide mb-1">
-          4. Nghiên Cứu Triệt Tiêu (Ablation Studies: 4 Kịch Bản Độc Lập)
+          5. Nghiên Cứu Triệt Tiêu (Ablation Studies: 4 Kịch Bản Độc Lập)
         </h2>
         <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
           Đối chiếu thực nghiệm để chứng minh mô hình không bị thiên lệch và chặn đứng rò rỉ dữ liệu.
@@ -345,10 +722,10 @@ export default function GovernancePage() {
         </div>
       </div>
 
-      {/* Model Governance Audit Checklist */}
+      {/* 6. Danh mục kiểm tra tuân thủ quản trị mô hình */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 mb-8 shadow-xs transition-colors">
         <h2 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wide mb-4">
-          5. Danh Mục Kiểm Soát Tuân Thủ Quản Trị Mô Hình (Basel III / SR 11-7 / EU GDPR)
+          6. Danh Mục Kiểm Soát Tuân Thủ Quản Trị Mô Hình (Basel III / SR 11-7 / EU GDPR)
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
@@ -384,13 +761,13 @@ export default function GovernancePage() {
         </div>
       </div>
 
-      {/* SHAP & Threshold Charts */}
+      {/* 7. Bộ biểu đồ giải thích SHAP và tối ưu ngưỡng quyết định */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 shadow-xs transition-colors">
         <h2 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wide mb-1">
-          6. Biểu Đồ Giải Thích AI (SHAP) &amp; Đường Cong Tối Ưu Ngưỡng T*
+          7. Biểu Đồ Giải Thích AI (SHAP) &amp; Đường Cong Tối Ưu Ngưỡng T*
         </h2>
         <p className="text-xs text-slate-500 dark:text-slate-400 mb-5">
-          Nhấp vào từng biểu đồ để phóng to và đối chiếu ý nghĩa mô hình khi trình bày phản biện.
+          Nhấp vào từng biểu đồ để phóng to và thu gọn/mở rộng các mục phân tích chi tiết.
         </p>
         <FigureGallery figures={MODELING_FIGURES} columns={3} />
       </div>

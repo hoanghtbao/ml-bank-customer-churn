@@ -1,7 +1,7 @@
-"""
-Integration tests for FastAPI REST API endpoints.
-Uses FastAPI TestClient to test endpoints without requiring external network ports.
-"""
+# ==============================================================================
+# KIỂM THỬ TÍCH HỢP CÁC ĐIỂM CUỐI REST API FASTAPI
+# Sử dụng FastAPI TestClient để kiểm thử trực tiếp mà không cần mở cổng mạng ngoài.
+# ==============================================================================
 
 import pytest
 from fastapi.testclient import TestClient
@@ -106,7 +106,7 @@ def test_what_if_sensitivity():
     assert "original_probability" in data
     assert "simulated_probability" in data
     assert "delta_probability" in data
-    # Activation & product optimization should decrease risk
+    # Kích hoạt lại tương tác và tối ưu số sản phẩm phải làm giảm xác suất rời bỏ
     assert data["simulated_probability"] < data["original_probability"]
 
 def test_strategy_quadrants():
@@ -140,6 +140,10 @@ def test_governance_metadata():
     assert response.status_code == 200
     data = response.json()
     assert "metadata" in data
+    assert "model_comparison" in data
+    assert len(data["model_comparison"]) == 12
+    assert data["model_comparison"][0]["model"] == "XGBoost"
+    assert data["model_comparison"][0]["is_champion"] is True
     assert "decile_lift_table" in data
     assert "ablation_studies" in data
 
@@ -216,3 +220,42 @@ def test_batch_export_excel():
     assert 'ySplit="4"' in sheet_text
     assert "SUM(G5:G5)" in sheet_text
     assert "AVERAGE(K5:K5)" in sheet_text
+
+
+def test_auth_login_authorized_user_and_me():
+    login_res = client.post(
+        "/api/auth/login",
+        json={"email": "BBBANK@GMAIL.COM", "password": "bbbank123", "remember_me": True},
+    )
+    assert login_res.status_code == 200
+    data = login_res.json()
+    assert data["authenticated"] is True
+    assert data["user"]["email"] == "bbbank@gmail.com"
+    assert data["expires_in"] == 7 * 24 * 60 * 60
+    token = data["access_token"]
+    assert "." in token
+
+    me_res = client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"})
+    assert me_res.status_code == 200
+    assert me_res.json()["email"] == "bbbank@gmail.com"
+
+    logout_res = client.post("/api/auth/logout")
+    assert logout_res.status_code == 200
+    assert logout_res.json()["authenticated"] is False
+
+
+def test_auth_rejects_unauthorized_email_and_bad_password():
+    forbidden_res = client.post(
+        "/api/auth/login",
+        json={"email": "outsider@gmail.com", "password": "bbbank123"},
+    )
+    assert forbidden_res.status_code == 403
+
+    wrong_pw_res = client.post(
+        "/api/auth/login",
+        json={"email": "bbbank@gmail.com", "password": "wrong-password"},
+    )
+    assert wrong_pw_res.status_code == 401
+
+    invalid_me = client.get("/api/auth/me", headers={"Authorization": "Bearer invalid.token"})
+    assert invalid_me.status_code == 401

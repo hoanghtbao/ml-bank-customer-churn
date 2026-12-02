@@ -1,6 +1,8 @@
-"""
-Batch Scoring Router: Upload CSV, score portfolio, filter and export retention call list.
-"""
+# ==============================================================================
+# ROUTER CHẤM ĐIỂM HÀNG LOẠT & CHIẾN DỊCH (BATCH CAMPAIGN SCORING)
+# Hỗ trợ tra cứu nhanh 10.000 khách hàng, chấm điểm toàn danh mục, tải lên CSV
+# và xuất danh sách gọi điện giữ chân ra tệp Excel (.xlsx) định dạng chuẩn.
+# ==============================================================================
 
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from fastapi.responses import Response
@@ -31,22 +33,23 @@ _PORTFOLIO_DF_CACHE = None
 _PIPELINE_CACHE = None
 
 
+# Nạp lười và lưu đệm tệp full_engineered.csv để tra cứu khách hàng trong chưa đầy 1ms
 def _get_portfolio_df() -> pd.DataFrame:
-    """Lazy-load and cache full_engineered.csv for sub-millisecond customer lookup."""
     global _PORTFOLIO_DF_CACHE
     if _PORTFOLIO_DF_CACHE is None:
         _PORTFOLIO_DF_CACHE = pd.read_csv(DATA_PATH)
     return _PORTFOLIO_DF_CACHE
 
 
+# Nạp lười và lưu đệm pipeline ML quán quân phục vụ chấm điểm hàng loạt
 def _get_pipeline():
-    """Lazy-load and cache champion ML pipeline for batch scoring."""
     global _PIPELINE_CACHE
     if _PIPELINE_CACHE is None:
         _PIPELINE_CACHE = joblib.load(MODEL_PATH)
     return _PIPELINE_CACHE
 
 
+# Chuẩn hóa một dòng DataFrame thành từ điển hồ sơ khách hàng phục vụ API
 def _row_to_customer_profile(row: pd.Series) -> dict:
     return {
         "CustomerId": int(row["CustomerId"]),
@@ -68,9 +71,9 @@ def _row_to_customer_profile(row: pd.Series) -> dict:
     }
 
 
+# Tìm kiếm nhanh theo chuỗi con trên toàn bộ 10.000 khách hàng theo Mã KH hoặc Họ
 @router.get("/search")
 def search_customers(q: str = "", limit: int = 8):
-    """Fast prefix/substring search across all 10,000 customers by CustomerId or Surname."""
     query = (q or "").strip()
     if not query:
         return {"query": query, "count": 0, "results": []}
@@ -86,9 +89,9 @@ def search_customers(q: str = "", limit: int = 8):
     return {"query": query, "count": len(results), "results": results}
 
 
+# Truy xuất hồ sơ đặc trưng thực tế của một khách hàng theo CustomerId
 @router.get("/customer/{customer_id}")
 def get_customer_by_id(customer_id: int):
-    """Fetch a single customer's real feature profile by CustomerId."""
     df = _get_portfolio_df()
     matched = df[df["CustomerId"].astype(int) == customer_id]
     if matched.empty:
@@ -96,9 +99,9 @@ def get_customer_by_id(customer_id: int):
     return _row_to_customer_profile(matched.iloc[0])
 
 
+# Trả về danh sách khách hàng đã chấm điểm từ danh mục 10.000 khách hàng hiện hữu
 @router.get("/portfolio-scored")
 def get_portfolio_scored(limit: int = 200, risk_only: bool = False):
-    """Returns scored customers from the 10,000 portfolio."""
     pipeline = _get_pipeline()
     df = _get_portfolio_df()
     scored = predict_batch(pipeline, df, threshold=0.45, enforce_complain_rule=True)
@@ -140,9 +143,9 @@ def get_portfolio_scored(limit: int = 200, risk_only: bool = False):
     }
 
 
+# Chấm điểm rủi ro hàng loạt cho tệp CSV do người dùng tải lên
 @router.post("/upload-csv")
 async def score_uploaded_csv(file: UploadFile = File(...)):
-    """Scores a custom uploaded CSV file."""
     if not file.filename.endswith('.csv'):
         raise HTTPException(status_code=400, detail="Only CSV files are accepted.")
 
@@ -186,9 +189,9 @@ async def score_uploaded_csv(file: UploadFile = File(...)):
     }
 
 
+# Xuất danh sách khách hàng đã chấm điểm thành tệp Microsoft Excel (.xlsx) định dạng chuyên nghiệp
 @router.post("/export-excel")
 def export_scored_portfolio_excel(payload: BatchExportExcelRequest):
-    """Exports scored customer rows into a professionally styled Microsoft Excel (.xlsx) workbook."""
     if not payload.records:
         raise HTTPException(status_code=400, detail="No records provided to export.")
 

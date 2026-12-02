@@ -1,6 +1,8 @@
-"""
-Prediction Router: Real-time scoring, SLA rule check, NBA, Call scripts, and What-If simulation.
-"""
+# ==============================================================================
+# ROUTER DỰ BÁO ĐƠN LẺ & TƯ VẤN GIỮ CHÂN (RM ADVISOR)
+# Chấm điểm rủi ro thời gian thực, kiểm tra quy tắc khiếu nại SLA, đề xuất NBA,
+# sinh kịch bản gọi điện và mô phỏng độ nhạy giả định (What-If).
+# ==============================================================================
 
 from fastapi import APIRouter, HTTPException
 import os
@@ -30,6 +32,7 @@ MODEL_PATH = os.path.join(PROJECT_ROOT, 'models', 'churn_early_warning_pipeline.
 _pipeline = None
 
 
+# Nạp lười (lazy-load) và lưu đệm mô hình XGBoost quán quân trong bộ nhớ
 def get_pipeline():
     global _pipeline
     if _pipeline is None:
@@ -39,19 +42,19 @@ def get_pipeline():
     return _pipeline
 
 
+# Chấm điểm một hồ sơ khách hàng kèm quy tắc nghiệp vụ, hành động NBA và kịch bản gọi điện
 @router.post("/single", response_model=SinglePredictionResponse)
 def score_single_customer(payload: CustomerProfileInput):
-    """Scores an individual customer record with business rules, NBA, and call script."""
     pipeline = get_pipeline()
     customer_dict = payload.model_dump()
-    rm_name = customer_dict.pop('rm_name', 'Hoàng Hữu Bảo (Senior RM)')
+    rm_name = customer_dict.pop('rm_name', 'Chuyên viên RM BB Bank')
 
-    # Run ML prediction with complaint rule
+    # Chạy dự báo học máy kết hợp quy tắc chuyển cấp khiếu nại SLA
     pred_res = predict_customer(pipeline, customer_dict, threshold=0.45, enforce_complain_rule=True)
     nba = recommend_next_best_action(customer_dict)
     script = generate_call_script(customer_dict, rm_name=rm_name)
 
-    # Financial economics
+    # Tính toán các chỉ số kinh tế tài chính và điểm hòa vốn (break-even)
     bal = float(customer_dict.get('Balance', 0.0))
     prods = int(customer_dict.get('NumOfProducts', 1))
     v_annual = (0.025 * bal) + (120.0 * prods)
@@ -62,7 +65,7 @@ def score_single_customer(payload: CustomerProfileInput):
     prob = float(pred_res['churn_probability'])
     expected_net = (prob * p_retain * v_annual) - c_action
 
-    # Convert numpy types to native Python types for clean JSON serialization
+    # Chuyển đổi các kiểu dữ liệu NumPy sang kiểu chuẩn Python để tuần tự hóa JSON sạch sẽ
     clean_eng_features = {}
     for k, v in pred_res.get('engineered_features', {}).items():
         if hasattr(v, 'item'):
@@ -91,19 +94,19 @@ def score_single_customer(payload: CustomerProfileInput):
     )
 
 
+# Mô phỏng mức dịch chuyển xác suất rời bỏ theo thời gian thực khi thay đổi các yếu tố có thể can thiệp
 @router.post("/what-if", response_model=WhatIfResponse)
 def simulate_what_if(payload: WhatIfRequest):
-    """Simulates real-time probability shift when tweaking actionable features."""
     pipeline = get_pipeline()
     orig_dict = payload.customer.model_dump()
     orig_dict.pop('rm_name', None)
 
-    # Original probability (without complaint override to compare pure ML shift)
+    # Xác suất gốc (tạm tắt quy tắc ghi đè khiếu nại để so sánh thuần túy độ dịch chuyển của mô hình ML)
     orig_dict['Complain'] = 0
     orig_res = predict_customer(pipeline, orig_dict, threshold=0.45, enforce_complain_rule=False)
     orig_p = float(orig_res['churn_probability'])
 
-    # Simulated profile
+    # Hồ sơ khách hàng sau khi giả định thay đổi kịch bản
     sim_dict = orig_dict.copy()
     sim_dict['IsActiveMember'] = payload.sim_is_active
     sim_dict['NumOfProducts'] = payload.sim_num_products

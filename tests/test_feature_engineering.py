@@ -1,6 +1,6 @@
-"""
-Unit tests for feature engineering and dataset splitting module.
-"""
+# ==============================================================================
+# KIỂM THỬ ĐƠN VỊ CHO MÔ-ĐUN TẠO ĐẶC TRƯNG & CHIA TẬP DỮ LIỆU 3 PHẦN
+# ==============================================================================
 
 import os
 import pytest
@@ -14,9 +14,9 @@ from src.preprocessing.feature_engineering import (
 )
 
 
+# Cung cấp tập dữ liệu mẫu đã làm sạch khớp đúng lược đồ kỹ thuật 18 cột
 @pytest.fixture
 def sample_cleaned_data():
-    """Provides a sample cleaned dataset matching the technical schema."""
     data = {
         'RowNumber': range(1, 101),
         'CustomerId': [15600000 + i for i in range(1, 101)],
@@ -25,13 +25,13 @@ def sample_cleaned_data():
         'Geography': ['France' if i % 2 == 0 else ('Germany' if i % 3 == 0 else 'Spain') for i in range(1, 101)],
         'Gender': ['Male' if i % 2 == 0 else 'Female' for i in range(1, 101)],
         'Age': [20 + (i % 55) for i in range(1, 101)],
-        'Tenure': [i % 11 for i in range(1, 101)],  # Includes 0 to 10
+        'Tenure': [i % 11 for i in range(1, 101)],  # Bao gồm đủ các mốc từ 0 đến 10 năm
         'Balance': [0.0 if i % 3 == 0 else float(50000 + i * 1000) for i in range(1, 101)],
         'NumOfProducts': [1 if i % 4 == 0 else (2 if i % 4 == 1 else (3 if i % 4 == 2 else 4)) for i in range(1, 101)],
         'HasCrCard': [i % 2 for i in range(1, 101)],
         'IsActiveMember': [(i + 1) % 2 for i in range(1, 101)],
-        'EstimatedSalary': [0.0 if i == 1 else float(30000 + i * 1000) for i in range(1, 101)],  # Includes 0.0
-        'Exited': [1 if i % 5 == 0 else 0 for i in range(1, 101)],  # Exactly 20% churn
+        'EstimatedSalary': [0.0 if i == 1 else float(30000 + i * 1000) for i in range(1, 101)],  # Có mẫu lương = 0,0 để kiểm tra chia an toàn
+        'Exited': [1 if i % 5 == 0 else 0 for i in range(1, 101)],  # Đúng tỷ lệ 20% rời bỏ
         'Complain': [1 if i % 5 == 0 else 0 for i in range(1, 101)],
         'Satisfaction_Score': [(i % 5) + 1 for i in range(1, 101)],
         'Card_Type': ['DIAMOND' if i % 4 == 0 else 'GOLD' for i in range(1, 101)],
@@ -54,7 +54,7 @@ def test_feature_creation_columns_and_shapes(sample_cleaned_data):
     ]
     for col in expected_new_cols:
         assert col in df_feat.columns, f"Missing engineered column: {col}"
-        # Ensure no NaNs or Infs
+        # Đảm bảo không phát sinh giá trị thiếu (NaN) hay vô cực (Inf)
         assert not df_feat[col].isna().any(), f"Column {col} contains NaN"
         if df_feat[col].dtype in [np.float64, np.float32]:
             assert not np.isinf(df_feat[col]).any(), f"Column {col} contains Inf"
@@ -68,7 +68,7 @@ def test_zero_balance_logic(sample_cleaned_data):
 
 
 def test_safe_division_corner_cases(sample_cleaned_data):
-    # Customer 1 has EstimatedSalary == 0.0, and several have Tenure == 0
+    # Khách hàng số 1 có EstimatedSalary == 0,0 và một số khách có Tenure == 0
     df_feat = create_domain_features(sample_cleaned_data)
     row_sal_zero = df_feat[df_feat['EstimatedSalary'] == 0.0]
     assert len(row_sal_zero) > 0
@@ -110,12 +110,12 @@ def test_split_dataset_3way(sample_cleaned_data):
         random_state=42
     )
 
-    # Check sizes
+    # Kiểm tra kích thước chính xác của 3 tập Train / Val / Test
     assert len(train_df) == 70
     assert len(val_df) == 15
     assert len(test_df) == 15
 
-    # Check no customer overlap (zero leakage)
+    # Kiểm tra không trùng lặp mã khách hàng giữa 3 tập (chống rò rỉ dữ liệu)
     train_ids = set(train_df['CustomerId'])
     val_ids = set(val_df['CustomerId'])
     test_ids = set(test_df['CustomerId'])
@@ -124,7 +124,7 @@ def test_split_dataset_3way(sample_cleaned_data):
     assert len(train_ids.intersection(test_ids)) == 0
     assert len(val_ids.intersection(test_ids)) == 0
 
-    # Check stratification: target mean should be 0.20 in all sets
+    # Kiểm tra lấy mẫu phân tầng: tỷ lệ rời bỏ trung bình phải giữ quanh mức 0,20 ở cả 3 tập
     assert np.isclose(train_df['Exited'].mean(), 0.20, atol=0.02)
     assert np.isclose(val_df['Exited'].mean(), 0.20, atol=0.02)
     assert np.isclose(test_df['Exited'].mean(), 0.20, atol=0.02)

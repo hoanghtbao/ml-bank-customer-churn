@@ -21,34 +21,39 @@ Dự án áp dụng khung phân tích 4 cấp độ của **Gartner (Descriptive
 
 ```text
 Bank_Customer_Churn/
-├── Project_Source_Code.ipynb        # File Notebook tổng hợp chạy toàn bộ quy trình 163 cells
-├── Customer-Churn-Records.csv       # Tập dữ liệu gốc 10.000 dòng
+├── Project_Source_Code.ipynb        # File Notebook tổng hợp chạy toàn bộ quy trình (163 cells)
+├── Project_Report_BB_Bank_Coding.docx # Báo cáo kết thúc học phần chuẩn QĐ 149/QĐ-ĐHĐA (51 trang A4)
+├── Customer-Churn-Records.csv       # Tập dữ liệu gốc 10.000 dòng x 18 cột
 ├── run_fullstack.py                 # Trình khởi chạy đồng thời FastAPI (:8000) & Next.js (:3000)
 ├── start_web.bat                    # Lối tắt khởi chạy nhanh trên Windows
 ├── api/                             # Backend REST API (FastAPI + Uvicorn)
 │   ├── main.py                      # Điểm vào API & endpoint /health
-│   ├── schemas.py                   # Pydantic request/response schemas
-│   └── routes/                      # 5 router: dashboard, predict, batch, strategy, governance
+│   ├── schemas.py                   # Pydantic request/response schemas (gồm Auth, Predict, ROI, Excel)
+│   └── routes/                      # 6 router: auth, dashboard, predict, batch, strategy, governance
 ├── frontend/                        # Frontend Web App (Next.js 16 + TypeScript + Tailwind CSS v4)
-│   ├── public/figures/              # Bộ 18 biểu đồ nghiên cứu (fig_01..fig_18.png) phục vụ thuyết trình
+│   ├── public/
+│   │   ├── figures/                 # Bộ 18 biểu đồ nghiên cứu (fig_01..fig_18.png)
+│   │   └── geo/                     # Dữ liệu biên giới Tây Âu (tri_market_countries.json)
 │   └── src/
-│       ├── app/                     # 6 trang: /, /dashboard, /advisor, /batch, /strategy, /governance
-│       ├── components/              # AppShell (Light/Dark), Sidebar, TopNavbar (Ctrl+K), GIS Map, FigureGallery...
-│       └── lib/                     # api.ts, formatters.ts (vi-VN), chartCatalog.ts, mapBranchesData.ts
+│       ├── proxy.ts                 # Chặn truy cập chưa đăng nhập chuẩn Next.js 16 (HttpOnly HMAC)
+│       ├── app/                     # 7 trang (/login, /, /dashboard, /advisor, /batch, /strategy, /governance) + api/auth/
+│       ├── components/              # AppShell (Auth + Light/Dark), Sidebar, TopNavbar (Ctrl+K), GIS Map, FigureGallery...
+│       └── lib/                     # api.ts, auth.ts, formatters.ts (vi-VN), chartCatalog.ts, mapBranchesData.ts
 ├── design-system/                   # Chuẩn giao diện Fintech UI/UX Pro Max (MASTER.md)
 ├── data/
 │   ├── raw/                         # Dữ liệu gốc bất biến (Customer-Churn-Records.csv)
-│   ├── interim/                     # Dữ liệu sạch kỹ thuật (Giai đoạn 2)
-│   └── processed/                   # Dữ liệu Feature Engineering & chia 3 tập Train/Val/Test
+│   ├── interim/                     # Dữ liệu sạch kỹ thuật (churn_technical_cleaned.csv — 19 cột)
+│   └── processed/                   # Dữ liệu Feature Engineering (full_engineered.csv — 26 cột) & train/val/test.csv
 ├── src/
-│   ├── data/                        # Load và validate dữ liệu
-│   ├── eda/                         # Kiểm định thống kê, Effect Size, WOE/IV, VIF
-│   ├── preprocessing/               # Feature Engineering & Pipeline Scikit-Learn
-│   ├── modeling/                    # Huấn luyện, đánh giá, tối ưu ngưỡng & giải thích SHAP
-│   └── business/                    # Phân khúc Risk x Value, Tiered ROI, Gợi ý giữ chân & Xuất Excel (.xlsx)
-├── models/                          # Pipeline đã huấn luyện (.joblib) & metadata (.json)
-├── reports/                         # 5 Báo cáo chuyên sâu (.md) & 18 biểu đồ phân tích (figures/)
-├── tests/                           # Bộ kiểm thử tự động pytest (49 test cases, gồm cả API & Excel Export)
+│   ├── data/                        # load_data.py, clean_data.py
+│   ├── eda/                         # statistical_tests.py (Chi-square, Mann-Whitney, WOE/IV, VIF)
+│   ├── preprocessing/               # feature_engineering.py (tạo đặc trưng nghiệp vụ & chia 3 tập)
+│   ├── modeling/                    # train.py, evaluate.py, predict.py, shap_explain.py
+│   └── business/                    # segmentation.py (Q1-Q4), retention_advisor.py (ROI/RM), excel_exporter.py (.xlsx)
+├── models/                          # churn_early_warning_pipeline.joblib & model_metadata.json
+├── reports/                         # 5 Báo cáo chuyên sâu (01..05.md) & 18 biểu đồ phân tích (figures/)
+├── tests/                           # 9 tệp kiểm thử tự động pytest (51 test cases: ML, API, Auth & Excel Export)
+├── PROJECT_PLAN_BANK_CUSTOMER_CHURN.md # Kế hoạch tổng thể & Kiến trúc hệ thống
 ├── requirements.txt                 # Danh mục thư viện Python chuẩn
 └── README.md                        # Tài liệu hướng dẫn tổng quan
 ```
@@ -73,7 +78,7 @@ Mở và bấm **"Run All"** trong file **`Project_Source_Code.ipynb`** ngay t�
 ```bash
 python -m pytest -v
 ```
-*(Gồm **49 test cases** phủ dữ liệu, EDA, Feature Engineering, Modeling, Business Strategy, Xuất Excel OOXML và toàn bộ FastAPI REST endpoints).*
+*(Gồm **51 test cases** trên 9 tệp test phủ dữ liệu, EDA, Feature Engineering, Modeling, Business Strategy, Xuất Excel OOXML, xác thực đăng nhập và toàn bộ FastAPI REST endpoints).*
 
 ### 5. Khởi chạy Hệ thống Full-Stack Web DSS (Next.js 16 + FastAPI)
 ```bash
@@ -82,16 +87,17 @@ python run_fullstack.py
 *(Mặc định chạy chế độ **Auto-Reload Dev Mode** giúp tự cập nhật UI/API khi sửa code; dùng `python run_fullstack.py --prod` để chạy bản Production build).*
 
 Sau khi khởi chạy thành công:
-* **Giao diện Web:** `http://localhost:3000` (hỗ trợ **Chế độ Sáng/Tối** đồng bộ, tìm kiếm nhanh **`Ctrl+K`** trên `10.000` khách hàng)
+* **Giao diện Web:** `http://localhost:3000` (cổng đăng nhập độc quyền **`bbbank@gmail.com`** / **`bbbank123`**, hỗ trợ **Chế độ Sáng/Tối** đồng bộ, tìm kiếm nhanh **`Ctrl+K`** trên `10.000` khách hàng)
 * **Tài liệu API tương tác:** `http://127.0.0.1:8000/docs`
 
-6 phân hệ chính trên giao diện Web:
-1. **Tổng Quan Hồ Sơ (`/`):** Bản đồ địa lý thực tế 3 quốc gia (`React-Leaflet` + `GeoJSON` Tây Âu) và kiến trúc 4 tầng Gartner.
-2. **Báo Cáo Điều Hành (`/dashboard`):** Dual Baseline KPI, tâm chấn Đức, đường cong chữ U ngược theo số sản phẩm và nhóm tuổi.
+7 phân hệ trên giao diện Web:
+0. **Cổng Đăng Nhập Nội Bộ (`/login`):** Xác thực độc quyền tài khoản `bbbank@gmail.com` với phiên ký số HMAC-SHA256 (`HttpOnly` cookie) và bảo vệ toàn bộ tuyến đường bằng `proxy.ts`.
+1. **Tổng Quan Hồ Sơ (`/`):** Bản đồ địa lý thực tế 3 quốc gia (`Leaflet` + `GeoJSON` Tây Âu) và kiến trúc 4 tầng Gartner.
+2. **Báo Cáo Điều Hành (`/dashboard`):** Dual Baseline KPI, tâm chấn Đức, đường cong chữ U ngược và Kho 13 biểu đồ EDA kèm mục giải thích đóng/mở.
 3. **Tư Vấn Giữ Chân 1-1 (`/advisor`):** Tra cứu & chấm điểm từng khách hàng, luật cứng SLA 4h cho khiếu nại, kịch bản thoại RM và mô phỏng What-If.
 4. **Chấm Điểm Danh Mục (`/batch`):** Mô phỏng lưới bảng tính Excel (`BB_Bank_Scored_Portfolio_2026.xlsx`), thanh công thức `fx`, lọc rủi ro và xuất file Excel chuẩn văn phòng (`.XLSX`) / `.CSV`.
-5. **Chiến Lược & ROI (`/strategy`):** Ma trận 4 góc phần tư (`Value × Risk`) và máy tính mô phỏng lợi nhuận ròng Tiered ROI thời gian thực.
-6. **Quản Trị Mô Hình AI (`/governance`):** Siêu dữ liệu xuất xưởng từ `model_metadata.json`, bảng Decile Lift (`3,97x`), 4 kịch bản Ablation và checklist Basel III / GDPR.
+5. **Chiến Lược & ROI (`/strategy`):** Ma trận 4 góc phần tư (`Value × Risk`), máy tính mô phỏng lợi nhuận ròng Tiered ROI thời gian thực và 2 biểu đồ chiến lược.
+6. **Quản Trị Mô Hình AI (`/governance`):** Biểu đồ & bảng so sánh **12 tổ hợp mô hình × bộ chuẩn hóa**, siêu dữ liệu `model_metadata.json`, bảng Decile Lift (`3,97x`), 4 kịch bản Ablation, checklist Basel III / GDPR và 3 biểu đồ SHAP/Threshold.
 
 ---
 

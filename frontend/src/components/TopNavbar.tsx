@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useSidebar, useTheme } from "./AppShell";
+import { useSidebar, useTheme, useAuth } from "./AppShell";
 import { fetchApi } from "@/lib/api";
 import { formatInt } from "@/lib/formatters";
 import {
@@ -14,6 +14,7 @@ import {
   Moon,
   X,
   ArrowUpRight,
+  LogOut,
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 
@@ -40,6 +41,10 @@ export default function TopNavbar() {
   const router = useRouter();
   const { collapsed, toggleSidebar } = useSidebar();
   const { theme, toggleTheme } = useTheme();
+  const { user, logout } = useAuth();
+  const displayName = user?.full_name || "Ngân hàng BBBank";
+  const displayEmail = user?.email || "bbbank@gmail.com";
+  const displayInitials = user?.initials || "BB";
   const currentRoute = ROUTE_TITLES[pathname] || { title: "Phân Hệ Nghiệp Vụ", section: "BB Bank" };
 
   const [timeStr, setTimeStr] = useState("");
@@ -53,7 +58,7 @@ export default function TopNavbar() {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchBoxRef = useRef<HTMLDivElement>(null);
 
-  // Live Frankfurt CET/CEST Clock
+  // Đồng hồ trực tiếp múi giờ Frankfurt (CET/CEST)
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();
@@ -71,7 +76,7 @@ export default function TopNavbar() {
     return () => clearInterval(interval);
   }, []);
 
-  // Real FastAPI /api/health Monitor
+  // Kiểm tra sức khỏe kết nối FastAPI /api/health định kỳ 30 giây
   useEffect(() => {
     let active = true;
     const checkHealth = () => {
@@ -91,7 +96,7 @@ export default function TopNavbar() {
     };
   }, []);
 
-  // Global Ctrl+K shortcut & click-outside close
+  // Phím tắt Ctrl+K mở ô tra cứu nhanh và đóng danh sách khi bấm ra ngoài
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -117,7 +122,7 @@ export default function TopNavbar() {
     };
   }, []);
 
-  // Debounced Customer Search across 10.000 profiles
+  // Tìm kiếm khách hàng có độ trễ debounce 180ms trên toàn bộ 10.000 hồ sơ
   useEffect(() => {
     const q = searchQuery.trim();
     if (!q) {
@@ -178,7 +183,7 @@ export default function TopNavbar() {
 
   return (
     <header className="sticky top-0 z-40 h-16 bg-white/95 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 px-4 lg:px-6 flex items-center justify-between gap-3 transition-colors duration-200">
-      {/* Left: Sidebar Toggle & Breadcrumb */}
+      {/* Bên trái: Nút thu gọn thanh bên và đường dẫn vị trí trang */}
       <div className="flex items-center gap-3 min-w-0">
         <button
           onClick={toggleSidebar}
@@ -206,7 +211,7 @@ export default function TopNavbar() {
         </div>
       </div>
 
-      {/* Center: Live Customer Quick Search (Ctrl+K) */}
+      {/* Chính giữa: Ô tra cứu nhanh khách hàng (Ctrl+K) */}
       <div ref={searchBoxRef} className="hidden lg:flex items-center flex-1 max-w-xs xl:max-w-sm mx-2 relative">
         <form onSubmit={handleSearchSubmit} className="relative w-full">
           <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -248,7 +253,7 @@ export default function TopNavbar() {
           )}
         </form>
 
-        {/* Live Search Results Dropdown */}
+        {/* Danh sách xổ xuống hiển thị kết quả tra cứu trực tiếp */}
         {dropdownOpen && searchQuery.trim().length > 0 && (
           <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl overflow-hidden z-50">
             <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -295,9 +300,9 @@ export default function TopNavbar() {
         )}
       </div>
 
-      {/* Right: Operational Badges, Light/Dark Toggle & Profile */}
+      {/* Bên phải: Huy hiệu vận hành, nút đổi giao diện Sáng/Tối và tài khoản */}
       <div className="flex items-center gap-2 lg:gap-2.5 shrink-0">
-        {/* Market Time */}
+        {/* Giờ thị trường Frankfurt */}
         <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-900 text-[11px] font-medium text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 whitespace-nowrap">
           <Clock className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
           <span>Frankfurt:</span>
@@ -306,7 +311,7 @@ export default function TopNavbar() {
           </span>
         </div>
 
-        {/* AI Champion Pill */}
+        {/* Huy hiệu mô hình quán quân AI */}
         <div className="hidden 2xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-[11px] font-semibold text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/80 whitespace-nowrap">
           <Cpu className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
           <span>XGBoost</span>
@@ -315,7 +320,7 @@ export default function TopNavbar() {
           </span>
         </div>
 
-        {/* Live FastAPI Health Badge */}
+        {/* Huy hiệu trạng thái kết nối FastAPI */}
         <div
           title={
             apiStatus === "online"
@@ -351,7 +356,7 @@ export default function TopNavbar() {
           </span>
         </div>
 
-        {/* LIGHT / DARK THEME TOGGLE SWITCH */}
+        {/* Nút chuyển đổi giao diện Sáng / Tối */}
         <button
           onClick={toggleTheme}
           aria-label={theme === "light" ? "Chuyển sang giao diện Tối" : "Chuyển sang giao diện Sáng"}
@@ -371,19 +376,29 @@ export default function TopNavbar() {
           )}
         </button>
 
-        {/* User Profile Capsule */}
+        {/* Thông tin người dùng và nút Đăng xuất */}
         <div className="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-800 shrink-0">
           <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center shadow-xs shrink-0">
-            HB
+            {displayInitials}
           </div>
           <div className="hidden xl:block text-left leading-tight">
             <div className="text-xs font-bold text-slate-900 dark:text-white whitespace-nowrap">
-              Hoàng Hữu Bảo
+              {displayName}
             </div>
-            <div className="text-[10px] text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap">
-              Senior CVM Analyst
+            <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono whitespace-nowrap">
+              {displayEmail}
             </div>
           </div>
+          <button
+            type="button"
+            onClick={() => void logout()}
+            aria-label="Đăng xuất khỏi hệ thống"
+            title="Đăng xuất khỏi BB Bank DSS"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:border-rose-200 dark:hover:border-rose-800 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Đăng xuất</span>
+          </button>
         </div>
       </div>
     </header>

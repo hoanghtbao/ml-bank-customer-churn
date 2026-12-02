@@ -1,20 +1,12 @@
-"""
-Prescriptive Retention Advisor, Next-Best-Action (NBA) Engine,
-Dynamic Call Script Generator, and Tiered ROI Calculator.
-Roleplay: BB Bank.
-Standard: Gartner Prescriptive Analytics — Actionable Playbook.
-"""
+# Module tư vấn hành động giữ chân (Next-Best-Action), sinh kịch bản gọi điện RM và tính lợi nhuận Tiered ROI.
 
 from typing import Dict, Any, List
 import pandas as pd
 import numpy as np
 
 
+# Hàm chọn chiến lược giữ chân tối ưu (S1–S5) dựa trên khiếu nại, số sản phẩm, quốc gia, số dư và trạng thái hoạt động
 def recommend_next_best_action(customer: Dict[str, Any]) -> Dict[str, Any]:
-    """
-    Determines the optimal Next-Best-Action (NBA) retention strategy
-    based on customer behavioral drivers, country, balance, and complaint status.
-    """
     complain = int(customer.get('Complain', 0))
     num_products = int(customer.get('NumOfProducts', 1))
     geography = str(customer.get('Geography', 'France'))
@@ -22,7 +14,7 @@ def recommend_next_best_action(customer: Dict[str, Any]) -> Dict[str, Any]:
     is_active = int(customer.get('IsActiveMember', 1))
     surname = str(customer.get('Surname', 'Khách hàng'))
 
-    # Rule 1: Complaint Emergency Protocol
+    # Quy tắc 1: Khiếu nại khẩn cấp -> kích hoạt SLA 4 giờ
     if complain == 1:
         return {
             'strategy_code': 'S1_COMPLAINT_ESCALATION',
@@ -37,7 +29,7 @@ def recommend_next_best_action(customer: Dict[str, Any]) -> Dict[str, Any]:
             'urgency': 'TỐI KHẨN (CRITICAL)'
         }
 
-    # Rule 2: Over-bundling Trap (3-4 products)
+    # Quy tắc 2: Bẫy bán chéo (đang dùng 3–4 sản phẩm) -> tinh gọn về gói 2 sản phẩm tối ưu
     if num_products >= 3:
         return {
             'strategy_code': 'S2_PRODUCT_RATIONALIZATION',
@@ -53,7 +45,7 @@ def recommend_next_best_action(customer: Dict[str, Any]) -> Dict[str, Any]:
             'urgency': 'CAO (HIGH)'
         }
 
-    # Rule 3: German High-Balance Outflow
+    # Quy tắc 3: Khách hàng số dư lớn tại chi nhánh Đức -> gói bảo toàn vốn VIP +0,50%/năm
     if geography == 'Germany' and balance >= 80000.0:
         bal_vn = f"{balance:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
         return {
@@ -70,7 +62,7 @@ def recommend_next_best_action(customer: Dict[str, Any]) -> Dict[str, Any]:
             'urgency': 'CAO (HIGH)'
         }
 
-    # Rule 4: Digital Inactivity
+    # Quy tắc 4: Khách hàng bất hoạt kênh số -> ưu đãi hoàn tiền kích hoạt App Mobile
     if is_active == 0:
         return {
             'strategy_code': 'S4_DIGITAL_REENGAGEMENT',
@@ -85,7 +77,7 @@ def recommend_next_best_action(customer: Dict[str, Any]) -> Dict[str, Any]:
             'urgency': 'TRUNG BÌNH (MEDIUM)'
         }
 
-    # Rule 5: Standard Retention Care
+    # Quy tắc 5: Chăm sóc khách hàng tiêu chuẩn định kỳ
     return {
         'strategy_code': 'S5_LOYALTY_MAINTENANCE',
         'strategy_name': 'Tri ân & Chăm sóc Khách hàng Thường niên (Loyalty Maintenance)',
@@ -99,15 +91,11 @@ def recommend_next_best_action(customer: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+# Hàm sinh kịch bản thoại tiếng Việt cá nhân hóa cho chuyên viên RM (tuyệt đối không tiết lộ điểm AI cho khách)
 def generate_call_script(
     customer: Dict[str, Any],
-    rm_name: str = "Hoàng Hữu Bảo (Senior RM)"
+    rm_name: str = "Chuyên viên RM BB Bank"
 ) -> str:
-    """
-    Generates a personalized, professional call script in Vietnamese
-    for frontline relationship managers (RM), adhering strictly to customer privacy.
-    (Never discloses internal AI churn risk scores to the customer).
-    """
     surname = customer.get('Surname', 'Quý khách')
     gender = customer.get('Gender', 'Male')
     salutation = "Anh" if gender == 'Male' else "Chị"
@@ -161,6 +149,7 @@ Em chúc {salutation} {surname} một ngày làm việc thật nhiều niềm vu
     return script
 
 
+# Hàm tính hiệu quả tài chính Tiered ROI (chi phí, tiền gửi bảo toàn, lãi ròng, ROI %) cho nhóm Q1 VIP, Q2 Phổ thông và Tổng chiến dịch
 def calculate_tiered_roi(
     df_scored: pd.DataFrame,
     vip_cost: float = 150.0,
@@ -170,11 +159,6 @@ def calculate_tiered_roi(
     margin_rate: float = 0.05,
     base_service_fee: float = 200.0
 ) -> Dict[str, Any]:
-    """
-    Calculates Tiered Financial ROI for customer retention campaign:
-    - Tier Q1 (VIP At-Risk): High cost (personal banker), high success rate.
-    - Tier Q2 (Standard At-Risk): Low cost (digital/app outreach), standard success rate.
-    """
     if 'Quadrant' not in df_scored.columns:
         raise KeyError("Column 'Quadrant' must be present in DataFrame.")
 
@@ -184,7 +168,7 @@ def calculate_tiered_roi(
     q1_df = df_scored[q1_mask]
     q2_df = df_scored[q2_mask]
 
-    # Q1 Metrics
+    # Tính các chỉ số tài chính cho nhóm Q1 (VIP Nguy cơ cao)
     q1_count = len(q1_df)
     q1_cost = q1_count * vip_cost
     q1_churners = q1_df['Exited'].sum() if 'Exited' in q1_df.columns else int(q1_df['Predicted_Probability'].sum())
@@ -194,7 +178,7 @@ def calculate_tiered_roi(
     q1_net_gain = q1_clv_saved - q1_cost
     q1_roi_pct = (q1_net_gain / q1_cost) * 100.0 if q1_cost > 0 else 0.0
 
-    # Q2 Metrics
+    # Tính các chỉ số tài chính cho nhóm Q2 (Phổ thông Nguy cơ cao)
     q2_count = len(q2_df)
     q2_cost = q2_count * std_cost
     q2_churners = q2_df['Exited'].sum() if 'Exited' in q2_df.columns else int(q2_df['Predicted_Probability'].sum())
@@ -204,7 +188,7 @@ def calculate_tiered_roi(
     q2_net_gain = q2_clv_saved - q2_cost
     q2_roi_pct = (q2_net_gain / q2_cost) * 100.0 if q2_cost > 0 else 0.0
 
-    # Combined Total Metrics
+    # Tổng hợp toàn chiến dịch (Q1 + Q2)
     tot_targeted = q1_count + q2_count
     tot_cost = q1_cost + q2_cost
     tot_saved_customers = q1_saved_customers + q2_saved_customers

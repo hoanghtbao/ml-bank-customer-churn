@@ -296,7 +296,7 @@ export default function BatchScoringPage() {
         }
       />
 
-      {/* 3 Executive Stat Cards */}
+      {/* 3 thẻ thống kê tổng quan danh mục */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 tabular-nums">
         <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 shadow-xs transition-colors">
           <div className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
@@ -335,13 +335,13 @@ export default function BatchScoringPage() {
         </div>
       </div>
 
-      {/* EXCEL SPREADSHEET WORKBOOK CONTAINER */}
+      {/* Khung bảng tính Excel mô phỏng sổ làm việc danh mục */}
       <div
         className={`bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 rounded-2xl shadow-lg overflow-hidden transition-all duration-300 ${
           isExpandedView ? "fixed inset-4 z-50 overflow-auto" : ""
         }`}
       >
-        {/* EXCEL TITLE BAR */}
+        {/* Thanh tiêu đề sổ tính Excel */}
         <div className="bg-[#107c41] text-white px-4 py-2.5 flex items-center justify-between border-b border-emerald-800">
           <div className="flex items-center gap-3">
             <div className="p-1 bg-white/10 rounded-lg flex items-center justify-center">
@@ -381,7 +381,7 @@ export default function BatchScoringPage() {
           </div>
         </div>
 
-        {/* EXCEL FORMULA BAR */}
+        {/* Thanh công thức fx hiển thị địa chỉ và giá trị ô đang chọn */}
         <div className="bg-slate-100 dark:bg-slate-800 border-b border-slate-300 dark:border-slate-700 px-3 py-1.5 flex items-center gap-2 text-xs">
           <div className="bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 px-2.5 py-1 rounded font-mono font-bold text-slate-800 dark:text-slate-100 min-w-16 text-center">
             {selectedCell.col}
@@ -403,7 +403,7 @@ export default function BatchScoringPage() {
           </div>
         </div>
 
-        {/* EXCEL FILTER & SEARCH BAR */}
+        {/* Thanh tìm kiếm và bộ lọc theo quốc gia, mức độ rủi ro */}
         <div className="bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex flex-wrap items-center gap-3 flex-1">
             <div className="relative min-w-56">
@@ -465,7 +465,7 @@ export default function BatchScoringPage() {
           </div>
         </div>
 
-        {/* EXCEL GRID TABLE */}
+        {/* Bảng dữ liệu lưới Excel có thể sắp xếp và chọn ô */}
         <div className="overflow-x-auto overflow-y-auto max-h-[580px] bg-white dark:bg-slate-950 border-b border-slate-300 dark:border-slate-700">
           <table className="w-full border-collapse text-left font-sans text-xs tabular-nums">
             <thead className="sticky top-0 z-20 bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold font-mono text-[11px] select-none shadow-xs">
@@ -833,7 +833,7 @@ export default function BatchScoringPage() {
           </table>
         </div>
 
-        {/* EXCEL SHEET TABS & BOTTOM STATUS BAR */}
+        {/* Thanh chuyển trang tính (Sheet Tabs) và thanh trạng thái cuối bảng */}
         <div className="bg-slate-100 dark:bg-slate-900 border-t border-slate-300 dark:border-slate-700 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-600 dark:text-slate-300">
           <div className="flex items-center border-b sm:border-b-0 sm:border-r border-slate-300 dark:border-slate-700 w-full sm:w-auto overflow-x-auto">
             {[

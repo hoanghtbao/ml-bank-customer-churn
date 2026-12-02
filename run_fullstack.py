@@ -1,11 +1,11 @@
-"""
-BB Bank — Churn DSS Fullstack Launcher
-Launches both FastAPI backend (port 8000) and Next.js frontend (port 3000) concurrently.
-
-Default mode (`python run_fullstack.py`): Hot-Reload / Auto-Update enabled for both
-Next.js (`next dev`) and FastAPI (`uvicorn --reload`).
-Production mode (`python run_fullstack.py --prod`): Runs optimized `next start` + FastAPI.
-"""
+# ==============================================================================
+# TRÌNH KHỞI CHẠY FULLSTACK HỆ THỐNG BB BANK CHURN DSS
+# Khởi động song song Backend FastAPI (cổng 8000) và Frontend Next.js (cổng 3000).
+#
+# Chế độ mặc định (`python run_fullstack.py`): Bật tự động nạp lại (Hot-Reload)
+# cho cả Next.js (`next dev`) và FastAPI (`uvicorn --reload`).
+# Chế độ sản xuất (`python run_fullstack.py --prod`): Chạy bản tối ưu `next start` + FastAPI.
+# ==============================================================================
 
 import argparse
 import os
@@ -18,6 +18,7 @@ ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 FRONTEND_DIR = os.path.join(ROOT_DIR, "frontend")
 
 
+# In biểu ngữ thông tin hệ thống và đường dẫn truy cập ra màn hình dòng lệnh
 def print_banner(prod_mode: bool):
     mode_label = "PRODUCTION SERVER" if prod_mode else "AUTO-RELOAD DEV MODE (Hot Refresh)"
     banner = rf"""
@@ -38,8 +39,8 @@ def print_banner(prod_mode: bool):
     print(banner)
 
 
+# Dừng tiến trình và toàn bộ tiến trình con một cách an toàn (tương thích Windows)
 def stop_process_tree(proc: subprocess.Popen):
-    """Terminate a process and all its child processes cleanly (Windows-safe)."""
     if proc.poll() is not None:
         return
     if os.name == "nt":
@@ -52,6 +53,7 @@ def stop_process_tree(proc: subprocess.Popen):
         proc.terminate()
 
 
+# Hàm điều phối chính: kiểm tra môi trường, khởi chạy FastAPI rồi khởi chạy Next.js
 def main():
     parser = argparse.ArgumentParser(description="BB Bank Churn DSS Fullstack Launcher")
     parser.add_argument(
@@ -63,7 +65,7 @@ def main():
 
     print_banner(args.prod)
 
-    # 1. Check directories
+    # 1. Kiểm tra thư mục frontend và tự động cài gói npm nếu chưa có node_modules
     if not os.path.exists(FRONTEND_DIR):
         print(f"[ERROR] Frontend directory not found at: {FRONTEND_DIR}")
         sys.exit(1)
@@ -75,7 +77,7 @@ def main():
 
     processes = []
     try:
-        # Start FastAPI Backend
+        # 2. Khởi chạy máy chủ Backend FastAPI
         py_cmd = [
             sys.executable,
             "-m",
@@ -95,7 +97,7 @@ def main():
         api_proc = subprocess.Popen(py_cmd, cwd=ROOT_DIR)
         processes.append(api_proc)
 
-        # Wait until FastAPI actually answers /api/health (prevents browser Failed to fetch on cold start)
+        # Chờ FastAPI trả lời /api/health thành công trước khi mở frontend (tránh lỗi Failed to fetch lúc khởi động)
         print("      Waiting for FastAPI to finish loading ML pipeline...")
         api_ready = False
         for _ in range(60):
@@ -115,7 +117,7 @@ def main():
         else:
             print("      [WARN] FastAPI did not confirm /api/health within 30s; check logs above.")
 
-        # Start Next.js Frontend
+        # 3. Khởi chạy máy chủ Frontend Next.js
         if args.prod:
             next_build_dir = os.path.join(FRONTEND_DIR, ".next")
             if not os.path.exists(next_build_dir):
@@ -133,7 +135,7 @@ def main():
 
         print("\n[SUCCESS] Both services are running! Open http://localhost:3000 in your browser.\n")
 
-        # Keep running until Ctrl+C
+        # Giữ vòng lặp theo dõi hai dịch vụ cho đến khi người dùng nhấn Ctrl+C
         while True:
             for p in processes:
                 if p.poll() is not None:

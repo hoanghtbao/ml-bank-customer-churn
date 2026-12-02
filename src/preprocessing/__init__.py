@@ -1,4 +1,1 @@
-"""
-Preprocessing module for Bank Customer Churn project.
-Contains feature engineering, transformation pipelines, and data splitting utilities.
-"""
+# Gói Preprocessing: kỹ thuật đặc trưng nghiệp vụ và chia 3 tập dữ liệu phân tầng Train / Val / Test.

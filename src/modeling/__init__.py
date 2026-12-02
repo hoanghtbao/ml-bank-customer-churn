@@ -1,4 +1,1 @@
-"""
-Modeling module for Bank Customer Churn project.
-Contains training pipelines, evaluation routines, threshold optimization, prediction, and SHAP explainability.
-"""
+# Gói Modeling: chứa các module huấn luyện, đánh giá, tối ưu ngưỡng, dự báo và giải thích SHAP.

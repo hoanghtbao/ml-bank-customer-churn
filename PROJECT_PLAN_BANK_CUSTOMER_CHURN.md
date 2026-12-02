@@ -9,7 +9,7 @@
 
 ---
 
-## 1. Thông tin dự án & Kịch bản Đóng vai Doanh nghiệp (Business Roleplay)
+## 1. Thông tin dự án & Bối cảnh Nghiệp vụ Ngân hàng (Business Context)
 
 ### 1.1. Tên dự án
 * **Tên tiếng Anh:** **BB Bank – Enterprise Customer Churn Analytics, Early-Warning ML & Retention Decision Support System**
@@ -99,64 +99,87 @@ flowchart LR
 
 ---
 
-## 4. Cấu trúc thư mục mục tiêu (Không dùng ký tự đặc biệt `&` trong tên file)
+## 4. Cấu trúc Thư mục Dự án Thực tế (Đã đồng bộ hoàn chỉnh)
 
 ```text
 Bank_Customer_Churn/
 │
+├── Project_Source_Code.ipynb                 # Notebook tổng hợp duy nhất chạy trọn 6 giai đoạn (163 cells)
+├── Project_Report_BB_Bank_Coding.docx        # Báo cáo kết thúc học phần chuẩn QĐ 149/QĐ-ĐHĐA (51 trang A4)
+├── Customer-Churn-Records.csv                # Tập dữ liệu gốc 10.000 dòng x 18 cột
+├── run_fullstack.py                          # Trình khởi chạy đồng thời FastAPI (:8000) & Next.js (:3000)
+├── start_web.bat                             # Lối tắt khởi chạy nhanh trên Windows
+│
 ├── data/
 │   ├── raw/
-│   │   └── Customer-Churn-Records.csv         # Bản gốc 10,000 dòng x 18 cột (chỉ đọc, không sửa)
-│   ├── interim/                               # Dữ liệu sau Giai đoạn 2: Làm sạch kỹ thuật (Technical Cleaned)
-│   └── processed/                             # Dữ liệu sau Giai đoạn 4: Đã bổ sung Feature Engineering & tách Train/Val/Test
-│
-├── notebooks/
-│   ├── 01_business_and_data_audit.ipynb       # GĐ 1: Khám phá 18 cột, kiểm toán chất lượng dữ liệu thô
-│   ├── 02_technical_data_cleansing.ipynb      # GĐ 2: Làm sạch kỹ thuật, xử lý lỗi font Surname & chuẩn hóa schema
-│   ├── 03_eda_univariate_descriptive.ipynb    # GĐ 3A: Phân tích Đơn biến & Tổng quan dòng tiền (Tầng Mô tả)
-│   ├── 04_eda_bivariate_hypothesis_iv.ipynb   # GĐ 3B: Phân tích Nhị biến, Kiểm định + Effect Size & WOE/IV
-│   ├── 05_eda_multivariate_and_vif.ipynb      # GĐ 3C: Phân tích Đa biến, Tương tác phi tuyến, VIF & Balance-at-Risk
-│   ├── 06_feature_engineering_and_split.ipynb # GĐ 4: Tạo 6 đặc trưng từ Insight EDA & Chia 3 tập Train/Val/Test
-│   ├── 07_predictive_modeling_and_shap.ipynb  # GĐ 5: Huấn luyện ML, Ablation Studies, Val Threshold, Gain/Lift & SHAP
-│   └── 08_prescriptive_strategy_and_roi.ipynb # GĐ 6: Phân khúc Risk x Value trên KH hiện hữu & Mô phỏng Tiered ROI
+│   │   └── Customer-Churn-Records.csv        # Bản gốc bất biến 10.000 dòng x 18 cột
+│   ├── interim/
+│   │   └── churn_technical_cleaned.csv       # Dữ liệu sau Giai đoạn 2: Làm sạch kỹ thuật (19 cột)
+│   └── processed/
+│       ├── full_engineered.csv               # Toàn bộ 10.000 dòng sau Feature Engineering (26 cột)
+│       ├── train.csv                         # Tập Huấn luyện phân tầng 70% (7.000 dòng)
+│       ├── val.csv                           # Tập Thẩm định phân tầng 15% (1.500 dòng)
+│       └── test.csv                          # Tập Kiểm thử độc lập 15% (1.500 dòng)
 │
 ├── src/
 │   ├── data/
-│   │   ├── load_data.py                       # Đọc dữ liệu và kiểm tra tính toàn vẹn
-│   │   └── clean_data.py                      # Làm sạch kỹ thuật và kiểm tra miền giá trị (Domain Validation)
+│   │   ├── load_data.py                      # Đọc dữ liệu và kiểm tra tính toàn vẹn
+│   │   └── clean_data.py                     # Làm sạch kỹ thuật, xử lý lỗi font '?' & kiểm toán miền giá trị
 │   ├── eda/
-│   │   └── statistical_tests.py               # Tính Chi-square, Mann-Whitney, Cramér's V, Cohen's d, Holm-Bonferroni, WOE/IV, VIF
+│   │   └── statistical_tests.py              # Chi-square, Mann-Whitney, Cramér's V, Cohen's d, Holm-Bonferroni, WOE/IV, VIF
 │   ├── preprocessing/
-│   │   ├── feature_engineering.py             # Custom Transformer tạo 6 đặc trưng nghiệp vụ (fit/transform an toàn)
-│   │   └── preprocessing.py                   # Chia Train/Val/Test & Scikit-learn Pipeline + ColumnTransformer
+│   │   └── feature_engineering.py            # Tạo đặc trưng nghiệp vụ row-wise & chia 3 tập Train/Val/Test
 │   ├── modeling/
-│   │   ├── train.py                           # Huấn luyện đa mô hình, Ablation & Stratified Cross-Validation
-│   │   ├── evaluate.py                        # Đánh giá ROC-AUC, PR-AUC, Bootstrap CI, Gain/Lift, Val Threshold Tuning
-│   │   └── predict.py                         # Dự đoán cá nhân/hàng loạt & trích xuất giải thích Local SHAP
+│   │   ├── train.py                          # Pipeline chống rò rỉ, huấn luyện 12 tổ hợp (4 Models x 3 Scalers) & Ablation Study
+│   │   ├── evaluate.py                       # Tối ưu ngưỡng T* trên Validation, 95% Bootstrap CI & Decile Lift trên Test
+│   │   ├── predict.py                        # Dự báo đơn lẻ/hàng loạt, quy tắc cứng SLA 4h & nạp mô hình
+│   │   └── shap_explain.py                   # Giải thích mô hình AI bằng SHAP (Beeswarm toàn cục & Waterfall cục bộ)
 │   └── business/
-│       ├── segmentation.py                    # Phân khúc Ma trận Rủi ro dự báo x Giá trị số dư (Risk x Value)
-│       └── retention_advisor.py               # Động cơ gợi ý Gói Giữ chân (Fairness-aware) & Mô phỏng What-If
+│       ├── segmentation.py                   # Phân khúc Ma trận 4 Góc phần tư Q1–Q4 (Value x Risk)
+│       ├── retention_advisor.py              # Động cơ Next-Best-Action, Kịch bản gọi điện RM & Tiered ROI
+│       └── excel_exporter.py                 # Xuất tệp Excel chuẩn văn phòng (.xlsx) kèm công thức & định dạng màu
 │
-├── app/
-│   ├── Home.py                                # Trang chủ: Hồ sơ BB Bank & Kiến trúc 4 tầng phân tích
-│   └── pages/
-│       ├── 1_Executive_Dashboard.py           # Tầng Mô tả & Chẩn đoán: Headcount Churn vs. Balance-at-Risk
-│       ├── 2_Customer_Retention_Advisor.py    # Phần mềm Tư vấn Cá nhân: Tra cứu ID/Nhập hồ sơ -> Tư vấn & What-If
-│       ├── 3_Batch_Campaign_Scoring.py        # Chấm điểm danh sách CSV & Xuất Call-list theo Top Decile / ROI
-│       ├── 4_Prescriptive_Strategy_ROI.py     # Tầng Đề xuất: Ma trận Phân khúc, Chiến lược & Máy tính Tiered ROI
-│       └── 5_Model_Governance_SHAP.py         # Quản trị Mô hình: Ablation (Leakage & Fairness), Gain/Lift & SHAP
+├── api/                                      # Backend REST API (FastAPI + Uvicorn, cổng 8000)
+│   ├── main.py                               # Khởi tạo FastAPI, CORS & endpoint /health
+│   ├── schemas.py                            # Pydantic schemas cho Auth, Predict, What-If, ROI & Excel Export
+│   └── routes/
+│       ├── auth.py                           # Đăng nhập độc quyền bbbank@gmail.com (HMAC-SHA256)
+│       ├── dashboard.py                      # KPI tổng quan, tâm chấn Đức & phân bố danh mục
+│       ├── predict.py                        # Dự báo 1-1 (SLA 4h) & mô phỏng độ nhạy What-If
+│       ├── batch.py                          # Chấm điểm danh mục, tìm kiếm Ctrl+K & xuất .xlsx
+│       ├── strategy.py                       # Phân khúc 4 Góc phần tư & mô phỏng Tiered ROI
+│       └── governance.py                     # So sánh 12 tổ hợp mô hình, metadata, Decile Lift & Ablation
 │
-├── models/                                    # Lưu model pipeline (.joblib) và model_metadata.json (kèm versions)
+├── frontend/                                 # Frontend Web App (Next.js 16 + TypeScript + Tailwind CSS v4, cổng 3000)
+│   ├── public/
+│   │   ├── figures/                          # 18 biểu đồ nghiên cứu (fig_01..fig_18.png)
+│   │   └── geo/tri_market_countries.json     # Biên giới GeoJSON 3 thị trường Pháp, Đức, Tây Ban Nha
+│   └── src/
+│       ├── proxy.ts                          # Bảo vệ tuyến đường Next.js 16 (chuyển hướng /login khi chưa xác thực)
+│       ├── app/                              # 7 trang (/login, /, /dashboard, /advisor, /batch, /strategy, /governance) + api/auth/
+│       ├── components/                       # AppShell, Sidebar, TopNavbar, PageHeader, ApiStatusState, GIS Map, FigureGallery
+│       └── lib/                              # api.ts, auth.ts, chartCatalog.ts, formatters.ts (vi-VN), mapBranchesData.ts
+│
+├── design-system/                            # Chuẩn thiết kế UI/UX Pro Max (bb-bank-churn-dss/MASTER.md)
+├── models/                                   # churn_early_warning_pipeline.joblib & model_metadata.json
 ├── reports/
-│   ├── figures/                               # Biểu đồ chuẩn xuất bản phục vụ báo cáo & slide thuyết trình
-│   ├── 01_data_quality_audit_report.md        # Báo cáo kiểm toán & làm sạch dữ liệu
-│   ├── 02_eda_diagnostic_report.md            # Báo cáo EDA (Đơn biến, Nhị biến, Đa biến, Effect Size, WOE/IV)
-│   ├── 03_model_evaluation_report.md          # Báo cáo thực nghiệm ML, Ablation, Bootstrap CI, Gain/Lift & SHAP
-│   └── 04_business_strategy_playbook.md       # Cẩm nang chiến lược kinh doanh & kịch bản thuyết trình HĐQT
+│   ├── figures/                              # 18 biểu đồ chuẩn xuất bản 300 DPI (fig_01..fig_18.png)
+│   ├── 01_data_quality_audit_report.md       # Báo cáo kiểm toán & làm sạch dữ liệu
+│   ├── 02_eda_diagnostic_report.md           # Báo cáo EDA, kiểm định thống kê & chẩn đoán đa biến
+│   ├── 03_model_evaluation_report.md         # Báo cáo thực nghiệm ML, Ablation, Bootstrap CI, Gain/Lift & SHAP
+│   ├── 04_business_strategy_playbook.md      # Cẩm nang chiến lược giữ chân 4 Quadrants & Tiered ROI
+│   └── 05_progress_and_changelog_report.md   # Báo cáo tiến độ & nhật ký toàn bộ nâng cấp dự án
 │
-├── tests/
+├── tests/                                    # 9 tệp kiểm thử tự động pytest (51/51 test cases PASSED)
+│   ├── test_environment.py
 │   ├── test_data_validation.py
-│   └── test_prediction.py
+│   ├── test_data_cleaning.py
+│   ├── test_statistical_tests.py
+│   ├── test_feature_engineering.py
+│   ├── test_modeling.py
+│   ├── test_prediction.py
+│   ├── test_business_strategy.py
+│   └── test_api_endpoints.py
 │
 ├── .gitignore
 ├── requirements.txt
@@ -179,7 +202,7 @@ Bank_Customer_Churn/
 
 ### GIAI ĐOẠN 1 -- Business Understanding & Data Audit (Hiểu Nghiệp vụ, Tích hợp & Kiểm toán Dữ liệu Thô)
 
-#### 1.0. Tuyên bố Tích hợp Dữ liệu (Data Integration Statement - Theo Chuẩn CRISP-DM của Thầy)
+#### 1.0. Tuyên bố Tích hợp Dữ liệu (Data Integration Statement — Chuẩn CRISP-DM)
 * **Đề mục chuẩn:** `## Data Integration`
 * **Nội dung nghiệp vụ:** Bộ dữ liệu `Customer-Churn-Records.csv` là bảng dữ liệu phẳng ảnh chụp cắt ngang đơn nguồn (`single-table cross-sectional snapshot` gồm 10.000 bản ghi khách hàng ngân hàng), đã được tích hợp sẵn từ các hệ thống Core Banking, CRM và Thẻ của ngân hàng. Do đó, dự án không cần thực hiện thao tác join/merge phức tạp từ nhiều nguồn phân tán bên ngoài (`skip integration step`), đảm bảo tính toàn vẹn và nhất quán của khóa chính `CustomerId`.
 
@@ -345,13 +368,13 @@ Dựa trên kết quả khám phá từ EDA ở Giai đoạn 3, xây dựng đú
    * **Tập Huấn luyện – `Train Set` (70% = 7.000 dòng, chứa ~1.427 KH rời bỏ):** Dùng để `fit` bộ tiền xử lý (`Imputer`, `Scaler`, `Encoder`), xử lý mất cân bằng (`SMOTE`/`class_weight`) và huấn luyện trọng số mô hình (kết hợp Stratified 5-Fold Cross-Validation trên tập Train để tạo Out-of-Fold predictions và tinh chỉnh Hyperparameters).
    * **Tập Kiểm định – `Validation Set` (15% = 1.500 dòng, chứa ~306 KH rời bỏ):** Dùng làm `eval_set` để kiểm soát Overfitting (Early Stopping), so sánh lựa chọn **Mô hình Vô địch (Champion Model)** và dò tìm **Ngưỡng quyết định tối ưu (`T*`)**.
    * **Tập Kiểm thử Độc lập – `Hold-out Test Set` (15% = 1.500 dòng, chứa ~305 KH rời bỏ):** Được "niêm phong" hoàn toàn trong suốt quá trình huấn luyện và chọn tham số; chỉ mở ra **đúng 1 lần duy nhất ở cuối Giai đoạn 5** để đánh giá khách quan mô hình đã chọn (với ngưỡng `T*` đã khóa từ Validation/OOF) kèm **95% Bootstrap Confidence Interval**.
-2. **Đóng gói toàn bộ tiền xử lý & Lọc đặc trưng trong `scikit-learn Pipeline` (Theo Chuẩn của Thầy):**
+2. **Đóng gói toàn bộ tiền xử lý & Lọc đặc trưng trong `scikit-learn Pipeline`:**
    * **Pre-processor (`ColumnTransformer`):**
      * Nhóm biến số liên tục (`CreditScore`, `Age`, `Tenure`, `Balance`, `NumOfProducts`, `EstimatedSalary`, `Point_Earned`, `Balance_To_Salary_Ratio`, `Products_Per_Tenure`, `Engagement_Score`): `SimpleImputer(strategy='median')`.
      * Nhóm biến nhị phân (`HasCrCard`, `IsActiveMember`, `IsZeroBalance`): `SimpleImputer(strategy='most_frequent')`.
      * Nhóm biến phân loại định danh (`Geography`, `Gender`, `Age_Lifecycle_Stage`): `OneHotEncoder(drop='first', handle_unknown='ignore')`.
      * Nhóm biến phân loại thứ bậc (`Card_Type`, `Product_Holding_Risk_Tier`): `OrdinalEncoder()`.
-   * **Thử nghiệm Đa Scaler (Multi-Scaler Grid như bài Thầy):** Lần lượt thử nghiệm 3 bộ Scaler: `StandardScaler()`, `MinMaxScaler()`, `RobustScaler()`.
+   * **Thử nghiệm Đa Scaler (Multi-Scaler Grid):** Lần lượt thử nghiệm 3 bộ Scaler: `StandardScaler()`, `MinMaxScaler()`, `RobustScaler()`.
    * **Bộ lọc Đặc trưng Tự động (`SelectKBest`):** Thêm bước `SelectKBest(score_func=f_classif, k=K_BEST)` ngay trong Pipeline để tự động chọn $k$ đặc trưng có khả năng phân tách cao nhất trước khi đưa vào mô hình phân loại.
 
 ---
@@ -365,13 +388,13 @@ Dựa trên kết quả khám phá từ EDA ở Giai đoạn 3, xây dựng đú
 4. **Kịch bản B (Leakage Benchmark – Đối chứng có `Complain`):** Giữ `Complain` chỉ để chứng minh bằng thực nghiệm hiện tượng Target Leakage (Accuracy ~99,86% giả tạo) trong báo cáo.
 
 #### 5.2. Huấn luyện Đa Mô hình trên `Train Set` & Đọ sức trên `Validation Set`
-1. **Ma trận Mô hình × Scaler (Đặc sản theo barem của Thầy):**
+1. **Ma trận Mô hình × Scaler (Multi-Model × Multi-Scaler Grid):**
    * Huấn luyện 4 thuật toán: `LogisticRegression`, `DecisionTreeClassifier`, `RandomForestClassifier`, `HistGradientBoosting / XGBClassifier`.
    * Chạy vòng lặp lồng nhau (`nested loop`) kết hợp 4 mô hình × 3 bộ Scaler = 12 kịch bản thực nghiệm.
    * **Bảng tổng kết kết quả chuẩn (`df_result`):**
      * Xuất bảng DataFrame gồm các cột: `Classifier` | `Scaler` | **Train ROC-AUC** | **Test ROC-AUC** | **Train F1** | **Test F1**.
-     * Đối chiếu trực tiếp giữa Train và Test để **phát hiện và đánh giá mức độ Overfitting** của từng mô hình theo đúng tiêu chí chấm điểm của thầy.
-   * **Bảng bóc tách trọng số đặc trưng (`df_if_values` chuẩn của Thầy):**
+     * Đối chiếu trực tiếp giữa Train và Test để **phát hiện và đánh giá mức độ Overfitting** của từng mô hình.
+   * **Bảng bóc tách trọng số đặc trưng (`df_if_values`):**
      * Xuất bảng DataFrame liệt kê tất cả các đặc trưng: ghi rõ trọng số (`coef_` hoặc `feature_importances_`) của các biến được `SelectKBest` chọn, và đánh dấu **`'Omitted'`** đối với các biến bị loại bỏ.
 2. **Đối sánh 3 phương pháp xử lý mất cân bằng lớp (~79,62% : 20,38%) chỉ trên `Train Set`:**
    * (1) Mặc định (`Unweighted`), (2) Trọng số lớp (`class_weight='balanced'` / `scale_pos_weight`), (3) `SMOTE` đặt bên trong `imblearn.pipeline.Pipeline` (tuyệt đối không resample `Validation Set` và `Test Set`).
@@ -510,9 +533,9 @@ Khắc phục hạn chế của mô hình ROI phẳng (không áp dụng một m
    * Hiển thị bản đồ tương tác thực tế của 3 thị trường (`France`, `Germany`, `Spain`) với 4 chế độ nền (OpenStreetMap, Google Voyager Style, Vệ tinh Esri, FinTech Dark), tô màu đường biên giới bằng dữ liệu `GeoJSON` thật và đặt đúng **3 Trạm phát sáng Quốc gia** khớp 1-1 với cột `Geography` trong CSV (kèm bảng phân tích 4 nhóm `Q1–Q4` bên phải).
 3. **Nâng cấp Bảng Chấm điểm Hàng loạt (Top 150 Khách hàng) thành Bảng tính Lưới Mô phỏng Microsoft Excel (`/batch`):**
    * Bổ sung thanh công thức $f_x$, ô địa chỉ tọa độ (`Name Box`), tiêu đề cột chữ cái `A–N`, số thứ tự dòng `1–150`, đóng băng tiêu đề (`Freeze Panes`), thanh dữ liệu màu `Data Bars`, `Sheet Tabs` và thanh trạng thái tự động tính `COUNT / SUM / AVG`.
-4. **Hợp nhất 100% của 8 File Notebook Thành phần vào 1 File Tổng hợp Duy nhất (`Project_Source_Code.ipynb` - 161 Cells):**
-   * Giữ nguyên vẹn 156/156 cells của 8 file notebook (`01` $\rightarrow$ `08`) và toàn bộ 18/18 biểu đồ trong báo cáo (`fig_01` $\rightarrow$ `fig_18`), cộng thêm 5 cells mở rộng theo phong cách của giảng viên (`categorize_age`, `plot_categorical_analysis_3subfigs`, `kdeplot` theo `age_groups`).
-   * Gom 100% lệnh `import` về duy nhất Ô Code Đầu Tiên (`Cell #4 / In [1]`) theo đúng phong cách của thầy và xử lý triệt để toàn bộ cảnh báo `FutureWarning` / `UserWarning` của Seaborn & Matplotlib mới.
+4. **Hợp nhất 100% của 8 File Notebook Thành phần vào 1 File Tổng hợp Duy nhất (`Project_Source_Code.ipynb` - 163 Cells):**
+   * Giữ nguyên vẹn 156/156 cells của 8 file notebook (`01` $\rightarrow$ `08`) và toàn bộ 18/18 biểu đồ trong báo cáo (`fig_01` $\rightarrow$ `fig_18`), cộng thêm các cells trực quan hóa mở rộng (`categorize_age`, `plot_categorical_analysis_3subfigs`, `kdeplot` theo `age_groups`).
+   * Tổ chức khoa học lệnh `import` nền tảng ở Ô Code Đầu Tiên (`In [1]`) và xử lý triệt để toàn bộ cảnh báo `FutureWarning` / `UserWarning` của Seaborn & Matplotlib mới.
 5. **Làm rõ Quy tắc Biến đổi Số lượng Cột (`18 -> 19 -> 26 -> 19`) & Bổ sung Đặc trưng `age_groups`:**
    * Ghi nhận rõ lộ trình: `18 cột gốc` $\rightarrow$ `+1 cờ Surname_Encoding_Issue = 19 cột (Giai đoạn 2)` $\rightarrow$ `+7 đặc trưng mới (có IsZeroBalance và age_groups) = 26 cột (Giai đoạn 4)` $\rightarrow$ `Loại bỏ 7 cột (Exited, định danh, cờ lỗi font, Complain rò rỉ, Age_Lifecycle_Stage trùng lặp) = 19 đặc trưng đầu vào mô hình ML (Giai đoạn 5)`.
 6. **Tách rời Bộ nạp Mô hình về `src/modeling/predict.py` & Mở rộng Bộ Kiểm thử lên 47 Tests:**
@@ -537,11 +560,11 @@ Khắc phục hạn chế của mô hình ROI phẳng (không áp dụng một m
     * Xây dựng `src/business/excel_exporter.py` (OOXML `.xlsx` thuần Python với banner `BB BANK AG`, đóng băng tiêu đề, AutoFilter, căn lề/viền/màu rủi ro, định dạng tiền tệ & phần trăm, công thức `COUNTA`/`SUM`/`AVERAGE`, tự giãn cột & dòng), bổ sung `POST /api/batch/export-excel` và cập nhật `batch/page.tsx`.
 16. **Code Review Toàn Diện — Đồng Bộ Tham Số `0.45`, Cache Pipeline & Sạch Lỗi ESLint (24/11/2026):**
     * Đồng bộ ngưỡng mặc định `threshold=0.45` trong `src/modeling/predict.py`, chuẩn hóa `rm_name` & số `vi-VN` trong `retention_advisor.py`, thêm cache `_get_pipeline()` trong `api/routes/batch.py` và khử sạch lỗi ESLint/TypeScript trên toàn bộ Frontend.
-17. **Tinh Gọn Mục `Packages Import` Đầu Notebook & Chia Import Theo Từng Giai Đoạn Chuẩn Phong Cách Giảng Viên (24/11/2026):**
+17. **Tinh Gọn Mục `Packages Import` Đầu Notebook & Phân Bổ Import Theo Từng Giai Đoạn Thực Thi (24/11/2026):**
     * Tách riêng mục `Packages Import` gọn nhẹ ở đầu `Project_Source_Code.ipynb` (`163 cells`) chứa các thư viện chung, và rải các lệnh `from src... import ...` về đúng ô thiết lập của từng Giai đoạn `1`–`6` (đã chạy kiểm chứng lại toàn bộ 163 cells xuyên suốt).
-18. **Biên Soạn Báo Cáo Word Chuẩn Định Dạng Coding Version (`Project_Report_BB_Bank_Coding.docx`) (24/11/2026):**
-    * Xuất tệp báo cáo Word chuẩn A4 (37 trang, Mục lục tự động, 45 ô code Python tô màu cú pháp, toàn bộ bảng số liệu thật và 19 biểu đồ độ phân giải cao) khớp 100% bố cục 8 phần của `File 3_ Project Report (Coding).pdf`.
-19. **Chuẩn Hóa Báo Cáo Word Theo Quyết Định 149/QĐ-ĐHĐA (`Buoi 10 (1).pptx`) (25/11/2026):**
+18. **Biên Soạn Báo Cáo Word Kỹ Thuật Kèm Mã Nguồn (`Project_Report_BB_Bank_Coding.docx`) (24/11/2026):**
+    * Xuất tệp báo cáo Word chuẩn A4 (Mục lục tự động, 45 ô code Python tô màu cú pháp, toàn bộ bảng số liệu thật và 19 biểu đồ độ phân giải cao).
+19. **Chuẩn Hóa Báo Cáo Word Theo Quyết Định 149/QĐ-ĐHĐA (25/11/2026):**
     * Chuyển đổi toàn bộ `Project_Report_BB_Bank_Coding.docx` sang chuẩn ĐH Đông Á (**48 trang A4**, lề trái `3,5 cm`, `Times New Roman 13/14 pt`, 4 Chương chuẩn đề mục không dấu chấm cuối, tự động cập nhật `Mục lục` + `Danh mục từ viết tắt` + `Danh sách bảng` + `Danh sách hình`, bảng `3-lines format` số liệu `vi-VN`, công thức đánh số `(2.1)`–`(4.1)`, đánh số trang `1`–`39` căn giữa từ `CHƯƠNG 1` và `Tài liệu tham khảo` chuẩn IEEE).
 
 

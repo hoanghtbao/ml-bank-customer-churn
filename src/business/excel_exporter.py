@@ -1,9 +1,10 @@
-"""
-Office-Grade Excel (.xlsx) Workbook Exporter for BB Bank Churn DSS.
-Generates a clean ECMA-376 OOXML .xlsx file using Python's standard library
-(zero external dependencies) with corporate styling, auto-fitted column widths,
-frozen headers, AutoFilter, Excel number formats, and live SUM/AVERAGE formulas.
-"""
+# ==============================================================================
+# BỘ XUẤT SỔ TÍNH EXCEL (.xlsx) CHUẨN VĂN PHÒNG CHO HỆ THỐNG BB BANK CHURN DSS
+# Tạo file .xlsx chuẩn ECMA-376 OOXML hoàn toàn bằng thư viện chuẩn Python
+# (không cần cài đặt thư viện ngoài), tích hợp đầy đủ: định dạng doanh nghiệp,
+# tự động căn độ rộng cột, đóng băng hàng tiêu đề, AutoFilter, định dạng số
+# kiểu Excel và các công thức tính động SUM / AVERAGE / COUNTA.
+# ==============================================================================
 
 from datetime import datetime
 import io
@@ -14,8 +15,8 @@ from xml.sax.saxutils import escape
 import zipfile
 
 
+# Chuyển chỉ số cột (bắt đầu từ 1) sang ký hiệu chữ cái Excel (1 -> A, 16 -> P)
 def _col_letter(idx: int) -> str:
-    """Convert 1-based column index to Excel column letters (1 -> A, 16 -> P)."""
     letters = []
     while idx > 0:
         idx, rem = divmod(idx - 1, 26)
@@ -23,14 +24,15 @@ def _col_letter(idx: int) -> str:
     return "".join(reversed(letters))
 
 
+# Làm sạch tên trang tính Excel (loại bỏ ký tự cấm và giới hạn tối đa 31 ký tự)
 def _sanitize_sheet_name(name: str) -> str:
     cleaned = re.sub(r"[\[\]:*?/\\]", " ", (name or "BB_Bank_Portfolio")).strip()
     return (cleaned[:31] or "BB_Bank_Portfolio").strip()
 
 
+# Xây dựng nội dung styles.xml chuẩn ECMA-376 cho bảng tính quản trị ngân hàng
 def _styles_xml() -> str:
-    """Build ECMA-376 compliant styles.xml for executive banking spreadsheets."""
-    # Custom numFmtId >= 164:
+    # Mã định dạng số tùy chỉnh (numFmtId >= 164):
     # 164: #,##0
     # 165: #,##0.00 "€"
     # 166: 0.0%
@@ -50,87 +52,87 @@ def _styles_xml() -> str:
 
     fonts = (
         '<fonts count="9">'
-        '<font><sz val="10"/><color rgb="FF0F172A"/><name val="Calibri"/></font>'  # 0: normal
-        '<font><b/><sz val="13"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'  # 1: banner white
-        '<font><i/><sz val="10"/><color rgb="FF334155"/><name val="Calibri"/></font>'  # 2: subtitle
-        '<font><b/><sz val="10"/><color rgb="FF0F172A"/><name val="Calibri"/></font>'  # 3: summary bold
-        '<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'  # 4: table header
-        '<font><b/><sz val="10"/><color rgb="FF991B1B"/><name val="Calibri"/></font>'  # 5: critical red
-        '<font><b/><sz val="10"/><color rgb="FF92400E"/><name val="Calibri"/></font>'  # 6: high amber
-        '<font><b/><sz val="10"/><color rgb="FF166534"/><name val="Calibri"/></font>'  # 7: low emerald
-        '<font><b/><sz val="10"/><color rgb="FF1D4ED8"/><name val="Calibri"/></font>'  # 8: Q1 VIP blue
+        '<font><sz val="10"/><color rgb="FF0F172A"/><name val="Calibri"/></font>'  # 0: chữ thường
+        '<font><b/><sz val="13"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'  # 1: tiêu đề biểu ngữ trắng
+        '<font><i/><sz val="10"/><color rgb="FF334155"/><name val="Calibri"/></font>'  # 2: tiêu đề phụ nghiêng
+        '<font><b/><sz val="10"/><color rgb="FF0F172A"/><name val="Calibri"/></font>'  # 3: dòng tổng hợp in đậm
+        '<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'  # 4: tiêu đề bảng trắng đậm
+        '<font><b/><sz val="10"/><color rgb="FF991B1B"/><name val="Calibri"/></font>'  # 5: rủi ro khẩn cấp đỏ đậm
+        '<font><b/><sz val="10"/><color rgb="FF92400E"/><name val="Calibri"/></font>'  # 6: rủi ro cao hổ phách
+        '<font><b/><sz val="10"/><color rgb="FF166534"/><name val="Calibri"/></font>'  # 7: rủi ro thấp xanh lá
+        '<font><b/><sz val="10"/><color rgb="FF1D4ED8"/><name val="Calibri"/></font>'  # 8: nhóm Q1 VIP xanh dương
         "</fonts>"
     )
 
     fills = (
         '<fills count="12">'
-        '<fill><patternFill patternType="none"/></fill>'  # 0: required
-        '<fill><patternFill patternType="gray125"/></fill>'  # 1: required
-        '<fill><patternFill patternType="solid"><fgColor rgb="FF107C41"/></patternFill></fill>'  # 2: banner green
-        '<fill><patternFill patternType="solid"><fgColor rgb="FFF1F5F9"/></patternFill></fill>'  # 3: subtitle slate
-        '<fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/></patternFill></fill>'  # 4: summary bar
-        '<fill><patternFill patternType="solid"><fgColor rgb="FF1E3A8A"/></patternFill></fill>'  # 5: navy header
-        '<fill><patternFill patternType="solid"><fgColor rgb="FFFFFFFF"/></patternFill></fill>'  # 6: even row
-        '<fill><patternFill patternType="solid"><fgColor rgb="FFF8FAFC"/></patternFill></fill>'  # 7: zebra odd
-        '<fill><patternFill patternType="solid"><fgColor rgb="FFFEE2E2"/></patternFill></fill>'  # 8: critical fill
-        '<fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/></patternFill></fill>'  # 9: high fill
-        '<fill><patternFill patternType="solid"><fgColor rgb="FFDCFCE7"/></patternFill></fill>'  # 10: low fill
-        '<fill><patternFill patternType="solid"><fgColor rgb="FFDBEAFE"/></patternFill></fill>'  # 11: VIP blue fill
+        '<fill><patternFill patternType="none"/></fill>'  # 0: bắt buộc theo chuẩn OOXML
+        '<fill><patternFill patternType="gray125"/></fill>'  # 1: bắt buộc theo chuẩn OOXML
+        '<fill><patternFill patternType="solid"><fgColor rgb="FF107C41"/></patternFill></fill>'  # 2: nền biểu ngữ xanh lá
+        '<fill><patternFill patternType="solid"><fgColor rgb="FFF1F5F9"/></patternFill></fill>'  # 3: nền tiêu đề phụ xám nhạt
+        '<fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/></patternFill></fill>'  # 4: nền thanh tổng hợp
+        '<fill><patternFill patternType="solid"><fgColor rgb="FF1E3A8A"/></patternFill></fill>'  # 5: nền tiêu đề bảng xanh navy
+        '<fill><patternFill patternType="solid"><fgColor rgb="FFFFFFFF"/></patternFill></fill>'  # 6: nền dòng chẵn trắng
+        '<fill><patternFill patternType="solid"><fgColor rgb="FFF8FAFC"/></patternFill></fill>'  # 7: nền dòng lẻ sọc ngựa vằn
+        '<fill><patternFill patternType="solid"><fgColor rgb="FFFEE2E2"/></patternFill></fill>'  # 8: nền cảnh báo khẩn cấp
+        '<fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/></patternFill></fill>'  # 9: nền cảnh báo rủi ro cao
+        '<fill><patternFill patternType="solid"><fgColor rgb="FFDCFCE7"/></patternFill></fill>'  # 10: nền rủi ro thấp
+        '<fill><patternFill patternType="solid"><fgColor rgb="FFDBEAFE"/></patternFill></fill>'  # 11: nền nhóm VIP xanh nhạt
         "</fills>"
     )
 
     borders = (
         '<borders count="4">'
-        "<border><left/><right/><top/><bottom/><diagonal/></border>"  # 0
+        "<border><left/><right/><top/><bottom/><diagonal/></border>"  # 0: không viền
         '<border>'
         '<left style="thin"><color rgb="FFCBD5E1"/></left>'
         '<right style="thin"><color rgb="FFCBD5E1"/></right>'
         '<top style="thin"><color rgb="FFCBD5E1"/></top>'
         '<bottom style="thin"><color rgb="FFCBD5E1"/></bottom>'
-        "<diagonal/></border>"  # 1: thin grid
+        "<diagonal/></border>"  # 1: lưới viền mảnh
         '<border>'
         '<left style="thin"><color rgb="FF94A3B8"/></left>'
         '<right style="thin"><color rgb="FF94A3B8"/></right>'
         '<top style="thin"><color rgb="FF94A3B8"/></top>'
         '<bottom style="medium"><color rgb="FF0F172A"/></bottom>'
-        "<diagonal/></border>"  # 2: header
+        "<diagonal/></border>"  # 2: viền hàng tiêu đề bảng
         '<border>'
         '<left style="thin"><color rgb="FFCBD5E1"/></left>'
         '<right style="thin"><color rgb="FFCBD5E1"/></right>'
         '<top style="thin"><color rgb="FF94A3B8"/></top>'
         '<bottom style="thin"><color rgb="FF94A3B8"/></bottom>'
-        "<diagonal/></border>"  # 3: summary
+        "<diagonal/></border>"  # 3: viền dòng tổng hợp
         "</borders>"
     )
 
-    # Cell style index legend (xf indices):
-    #  0: Default
-    #  1: Title banner (font 1, fill 2, border 0, center/center)
-    #  2: Subtitle bar (font 2, fill 3, border 1, left/center)
-    #  3: Summary bar blank/text (font 3, fill 4, border 3, left/center)
-    #  4: Summary count KH (font 3, fill 4, border 3, fmt 168, center/center)
-    #  5: Summary sum EUR (font 3, fill 4, border 3, fmt 165, right/center)
-    #  6: Summary avg % (font 3, fill 4, border 3, fmt 166, right/center)
-    #  7: Summary sum cost EUR (font 3, fill 4, border 3, fmt 167, right/center)
-    #  8: Summary sum complain KN (font 3, fill 4, border 3, fmt 169, center/center)
-    #  9: Header (font 4, fill 5, border 2, center/center wrap)
-    # 10: Even text left wrap
-    # 11: Odd text left wrap
-    # 12: Even text center
-    # 13: Odd text center
-    # 14: Even integer center (0)
-    # 15: Odd integer center (0)
-    # 16: Even Balance EUR right (fmt 165)
-    # 17: Odd Balance EUR right (fmt 165)
-    # 18: Even Cost EUR right (fmt 167)
-    # 19: Odd Cost EUR right (fmt 167)
-    # 20: Critical badge center (font 5, fill 8)
-    # 21: High badge center (font 6, fill 9)
-    # 22: Low badge center (font 7, fill 10)
-    # 23: Critical % right (font 5, fill 8, fmt 166)
-    # 24: High % right (font 6, fill 9, fmt 166)
-    # 25: Low % right (font 7, fill 10, fmt 166)
-    # 26: Q1 VIP Quadrant left (font 8, fill 11)
+    # Bảng tra cứu chỉ số kiểu ô (cellXfs):
+    #  0: Mặc định
+    #  1: Biểu ngữ tiêu đề chính (font 1, fill 2, không viền, căn giữa)
+    #  2: Thanh thông tin phụ (font 2, fill 3, border 1, căn trái)
+    #  3: Thanh tổng hợp - ô chữ/trống (font 3, fill 4, border 3, căn trái)
+    #  4: Thanh tổng hợp - tổng số KH (font 3, fill 4, border 3, fmt 168, căn giữa)
+    #  5: Thanh tổng hợp - tổng số dư EUR (font 3, fill 4, border 3, fmt 165, căn phải)
+    #  6: Thanh tổng hợp - trung bình % (font 3, fill 4, border 3, fmt 166, căn phải)
+    #  7: Thanh tổng hợp - tổng chi phí EUR (font 3, fill 4, border 3, fmt 167, căn phải)
+    #  8: Thanh tổng hợp - tổng số khiếu nại KN (font 3, fill 4, border 3, fmt 169, căn giữa)
+    #  9: Tiêu đề cột bảng (font 4, fill 5, border 2, căn giữa, tự xuống dòng)
+    # 10: Dòng chẵn - chữ căn trái, tự xuống dòng
+    # 11: Dòng lẻ - chữ căn trái, tự xuống dòng
+    # 12: Dòng chẵn - chữ căn giữa
+    # 13: Dòng lẻ - chữ căn giữa
+    # 14: Dòng chẵn - số nguyên căn giữa
+    # 15: Dòng lẻ - số nguyên căn giữa
+    # 16: Dòng chẵn - Số dư EUR căn phải (fmt 165)
+    # 17: Dòng lẻ - Số dư EUR căn phải (fmt 165)
+    # 18: Dòng chẵn - Chi phí EUR căn phải (fmt 167)
+    # 19: Dòng lẻ - Chi phí EUR căn phải (fmt 167)
+    # 20: Nhãn Khẩn cấp căn giữa (font 5, fill 8)
+    # 21: Nhãn Rủi ro cao căn giữa (font 6, fill 9)
+    # 22: Nhãn Rủi ro thấp căn giữa (font 7, fill 10)
+    # 23: Xác suất Khẩn cấp % căn phải (font 5, fill 8, fmt 166)
+    # 24: Xác suất Rủi ro cao % căn phải (font 6, fill 9, fmt 166)
+    # 25: Xác suất Rủi ro thấp % căn phải (font 7, fill 10, fmt 166)
+    # 26: Góc phần tư Q1 VIP căn trái (font 8, fill 11)
     cell_xfs = (
         '<cellXfs count="27">'
         '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
@@ -190,14 +192,12 @@ def _formula_cell(ref: str, formula: str, style_idx: int) -> str:
     return f'<c r="{ref}" s="{style_idx}"><f>{escape(formula)}</f></c>'
 
 
+# Tạo chuỗi nhị phân tệp Excel (.xlsx) định dạng chuẩn văn phòng từ danh sách khách hàng đã chấm điểm
 def build_portfolio_excel_bytes(
     records: List[Dict[str, Any]],
     sheet_label: str = "Danh_Muc_Chinh",
     filter_summary: str = "Tất cả thị trường",
 ) -> bytes:
-    """
-    Build an office-formatted .xlsx binary workbook from scored customer records.
-    """
     headers = [
         "STT",
         "Mã Khách Hàng",
@@ -221,20 +221,20 @@ def build_portfolio_excel_bytes(
     first_data_row = 5
     last_data_row = max(first_data_row, first_data_row + len(records) - 1)
 
-    # Initial minimum widths, then auto-fit cleanly from actual text length
+    # Khởi tạo độ rộng cột tối thiểu, sau đó tự động co giãn theo độ dài văn bản thực tế
     min_widths = [6, 15, 18, 13, 11, 8, 17, 8, 13, 11, 15, 18, 22, 42, 24, 16]
     max_widths = [8, 17, 24, 16, 13, 10, 21, 10, 15, 13, 18, 22, 28, 52, 32, 18]
     col_widths = [max(min_widths[i], len(headers[i]) + 3) for i in range(num_cols)]
 
     row_xmls: List[str] = []
 
-    # Row 1: Corporate Banner Title
+    # Dòng 1: Biểu ngữ tiêu đề chính của báo cáo ngân hàng
     banner_cells = [_str_cell("A1", "BB BANK AG — DANH SÁCH CHẤM ĐIỂM RỦI RO RỜI BỎ & CAN THIỆP KHÁCH HÀNG (RM CALL-LIST)", 1)]
     for c_idx in range(2, num_cols + 1):
         banner_cells.append(_str_cell(f"{_col_letter(c_idx)}1", "", 1))
     row_xmls.append(f'<row r="1" ht="34" customHeight="1">{"".join(banner_cells)}</row>')
 
-    # Row 2: Subtitle Metadata
+    # Dòng 2: Thông tin siêu dữ liệu (phân vùng, bộ lọc, mô hình, thời gian xuất)
     export_time = datetime.now().strftime("%d/%m/%Y %H:%M")
     subtitle_text = (
         f"Phân vùng: {sheet_label}  |  Bộ lọc: {filter_summary}  |  "
@@ -245,7 +245,7 @@ def build_portfolio_excel_bytes(
         sub_cells.append(_str_cell(f"{_col_letter(c_idx)}2", "", 2))
     row_xmls.append(f'<row r="2" ht="22" customHeight="1">{"".join(sub_cells)}</row>')
 
-    # Row 3: Live Excel Formulas Summary Bar
+    # Dòng 3: Thanh tổng hợp nhanh dùng công thức Excel động (COUNTA, SUM, AVERAGE)
     sum_cells: List[str] = []
     for c_idx in range(1, num_cols + 1):
         ref = f"{_col_letter(c_idx)}3"
@@ -282,13 +282,13 @@ def build_portfolio_excel_bytes(
             sum_cells.append(_str_cell(ref, "", 3))
     row_xmls.append(f'<row r="3" ht="24" customHeight="1">{"".join(sum_cells)}</row>')
 
-    # Row 4: Column Headers
+    # Dòng 4: Hàng tiêu đề các cột dữ liệu
     hdr_cells = [
         _str_cell(f"{_col_letter(i + 1)}4", h, 9) for i, h in enumerate(headers)
     ]
     row_xmls.append(f'<row r="4" ht="30" customHeight="1">{"".join(hdr_cells)}</row>')
 
-    # Rows 5+: Data rows
+    # Từ dòng 5 trở đi: Các dòng dữ liệu khách hàng đã chấm điểm
     for idx, rec in enumerate(records):
         r_num = first_data_row + idx
         is_odd = (idx % 2) == 1
@@ -314,7 +314,7 @@ def build_portfolio_excel_bytes(
         cost = float(rec.get("Estimated_Cost_EUR", 0.0))
         cid = int(rec.get("CustomerId", 0))
 
-        # Risk & highlight badge styles
+        # Gán màu nhãn phân tầng rủi ro và ô xác suất tương ứng
         if prob >= 0.70 or "CRITICAL" in risk_tier:
             risk_badge_s = 20
             prob_badge_s = 23
@@ -328,7 +328,7 @@ def build_portfolio_excel_bytes(
         complain_s = 20 if complain == 1 else int_s
         quad_s = 26 if "Q1" in quadrant else left_s
 
-        # Track column widths
+        # Cập nhật độ rộng cột theo nội dung văn bản dài nhất
         str_samples = {
             2: surname,
             3: geo,
@@ -342,7 +342,7 @@ def build_portfolio_excel_bytes(
         for col_i, txt in str_samples.items():
             col_widths[col_i] = min(max_widths[col_i], max(col_widths[col_i], len(txt) + 3))
 
-        # Calculate clean row height when Strategy/Channel wrap
+        # Tính chiều cao dòng phù hợp khi nội dung Chiến lược hoặc Kênh liên hệ tự xuống dòng
         wrap_lines = max(
             1,
             math.ceil(max(len(strategy), 1) / max(col_widths[13] - 2, 20)),
