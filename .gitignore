@@ -54,13 +54,12 @@ frontend/node_modules/
 frontend/.next/
 frontend/out/
 
-# models/*.joblib  # Commented out if we want to track lightweight models
+# models/*.joblib  # Giữ nhẹ để tải ZIP từ GitHub về chạy trực tiếp được mô hình
 
-# Temporary reports/data
-data/interim/*
-data/processed/*
-!data/interim/.gitkeep
-!data/processed/.gitkeep
+# Loại trừ các thư mục/tệp hỗ trợ AI Agent và tài liệu thiết kế nội bộ khỏi Git
+.agents/
+AGENTS.md
+design-system/
 
 # Tệp khóa tạm của Microsoft Office (Word/Excel)
 ~$*
