@@ -73,7 +73,7 @@ def main():
     node_modules = os.path.join(FRONTEND_DIR, "node_modules")
     if not os.path.exists(node_modules):
         print("[INFO] Installing frontend dependencies (npm install)...")
-        subprocess.run(["npm", "install"], cwd=FRONTEND_DIR, shell=True, check=True)
+        subprocess.run("npm install", cwd=FRONTEND_DIR, shell=True, check=True)
 
     processes = []
     try:
