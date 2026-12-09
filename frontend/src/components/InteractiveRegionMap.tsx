@@ -44,7 +44,7 @@ export default function InteractiveRegionMap() {
     timestamp: number;
   } | null>(null);
 
-  const mapStyle: MapStyle = manualMapStyle ?? (theme === "dark" ? "dark" : "voyager");
+  const mapStyle: MapStyle = manualMapStyle ?? (theme === "dark" ? "dark" : "osm");
 
   const activeCountryKey = selectedCountry === "ALL" ? "Germany" : selectedCountry;
   const activeData = COUNTRIES_DATA[activeCountryKey] || COUNTRIES_DATA["Germany"];

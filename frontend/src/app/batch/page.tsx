@@ -49,8 +49,8 @@ export default function BatchScoringPage() {
   const [records, setRecords] = useState<ScoredCustomer[]>([]);
   const [kpis, setKpis] = useState<BatchKpis>({
     total_records: 10000,
-    total_high_risk: 1530,
-    total_balance_at_risk_m_eur: 185.68,
+    total_high_risk: 2653,
+    total_balance_at_risk_m_eur: 252.13,
   });
   const [loading, setLoading] = useState(true);
   const [filterRiskOnly, setFilterRiskOnly] = useState(false);
@@ -318,7 +318,12 @@ export default function BatchScoringPage() {
             {formatInt(kpis.total_high_risk || 0)} Khách Hàng
           </div>
           <div className="text-xs text-rose-600 dark:text-rose-400 mt-2 font-semibold">
-            Chiếm 15,30% tổng quy mô toàn ngân hàng
+            Chiếm{" "}
+            {formatDecimal(
+              kpis.total_records > 0 ? (kpis.total_high_risk / kpis.total_records) * 100 : 0,
+              2
+            )}
+            % tổng quy mô toàn ngân hàng
           </div>
         </div>
 

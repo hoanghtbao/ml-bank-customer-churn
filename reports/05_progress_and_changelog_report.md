@@ -195,12 +195,12 @@ Trong quá trình triển khai thực tế và tối ưu hóa hệ thống theo 
   * Tách riêng mục `## Packages Import` ở ngay đầu [Project_Source_Code.ipynb](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/Project_Source_Code.ipynb) (`163 cells`) chỉ giữ gọn các thư viện nền tảng (`os`, `sys`, `json`, `warnings`, `joblib`, `pandas`, `numpy`, `matplotlib.pyplot`, `seaborn`, `sklearn`, `xgboost`, `IPython.display`) và cấu hình đồ thị `ggplot` thống nhất.
   * Phân bổ các lệnh `from src... import ...` về đúng ô `Thiết lập Môi trường & Nạp Module` ở đầu từng giai đoạn sử dụng thực tế (Giai đoạn `1`, `2`, `3B`, `3C`, `4`, `5`, `6`) và chạy kiểm chứng lại toàn bộ 163 cells từ đầu đến cuối (`Restart & Run All` sạch lỗi 100%).
 
-### Thay đổi 18: Xuất Báo Cáo Word Dự Án Định Dạng Kỹ Thuật Kèm Mã Nguồn (`Project_Report_BB_Bank_Coding.docx`) (24/11/2026)
+### Thay đổi 18: Xuất Báo Cáo Word Dự Án Định Dạng Kỹ Thuật Kèm Mã Nguồn (`Project_Report_BB_Bank_Coding_Final.docx`) (24/11/2026)
 
 * **Yêu cầu bàn giao báo cáo:**
   * Xây dựng báo cáo Word (`.docx`) đầy đủ trang bìa, mục lục tự động, header/footer, ô code Python tô màu cú pháp (`[1]:`–`[45]:`), bảng kết quả và biểu đồ minh họa độ phân giải cao.
 * **Thay đổi đã thực hiện:**
-  * Khởi tạo tệp [Project_Report_BB_Bank_Coding.docx](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/Project_Report_BB_Bank_Coding.docx) (tự động cập nhật số trang Mục lục bằng Microsoft Word), tích hợp trực tiếp **Trang bìa chính thức Trường Đại học Đông Á** (khung viền hoa văn, logo UDA, thông tin Nhóm 3 lớp `IT24A`, GVHD `TS. Nguyễn Sĩ Thìn`) ở Trang 1 và **Lời cảm ơn** ở Trang 2, nối tiếp bởi Mục lục cùng toàn bộ nội dung phân tích (45 ô code Python tô màu cú pháp, 15 bảng kết quả và **19 biểu đồ độ phân giải cao** `fig_01`–`fig_18` + `age_groups` KDE).
+  * Khởi tạo tệp [Project_Report_BB_Bank_Coding_Final.docx](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/Project_Report_BB_Bank_Coding_Final.docx) (tự động cập nhật số trang Mục lục bằng Microsoft Word), tích hợp trực tiếp **Trang bìa chính thức Trường Đại học Đông Á** (khung viền hoa văn, logo UDA, thông tin Nhóm 3 lớp `IT24A`, GVHD `TS. Nguyễn Sĩ Thìn`) ở Trang 1 và **Lời cảm ơn** ở Trang 2, nối tiếp bởi Mục lục cùng toàn bộ nội dung phân tích (45 ô code Python tô màu cú pháp, 15 bảng kết quả và **19 biểu đồ độ phân giải cao** `fig_01`–`fig_18` + `age_groups` KDE).
 
 ### Thay đổi 19: Chuẩn Hóa Toàn Diện Báo Cáo Word Theo Quyết Định 149/QĐ-ĐHĐA (25/11/2026)
 
@@ -244,7 +244,14 @@ Trong quá trình triển khai thực tế và tối ưu hóa hệ thống theo 
 * **Thay đổi đã thực hiện:**
   * Gỡ khỏi Git và chặn vĩnh viễn trong [.gitignore](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/.gitignore) các tệp/thư mục công cụ hỗ trợ AI (`.agents/`, `design-system/`, `frontend/AGENTS.md`, `~$*`, `.streamlit/`), giữ lại đúng **124 tệp dự án sạch** trên GitHub.
   * Bổ sung 5 tệp CSV đã xử lý (`data/interim/`, `data/processed/`) lên GitHub để bản ZIP tải về có thể chạy ngay Web App và kiểm thử mà không gặp lỗi thiếu tệp.
-  * Tổng kiểm toán và đồng bộ tuyệt đối các con số trên toàn bộ báo cáo & giao diện: cập nhật `ROC-AUC Test = 0,8437` (`Val = 0,8702`) trên `login/page.tsx`, cập nhật bảng `df_result` & `df_if_values` trong `reports/03_model_evaluation_report.md` khớp 100% với Notebook và Word, đồng bộ `51/51 tests` trong `Project_Report_BB_Bank_Coding.docx`, `PROJECT_PLAN_BANK_CUSTOMER_CHURN.md` và `reports/05_progress_and_changelog_report.md`.
+  * Tổng kiểm toán và đồng bộ tuyệt đối các con số trên toàn bộ báo cáo & giao diện: cập nhật `ROC-AUC Test = 0,8437` (`Val = 0,8702`) trên `login/page.tsx`, cập nhật bảng `df_result` & `df_if_values` trong `reports/03_model_evaluation_report.md` khớp 100% với Notebook và Word, đồng bộ `51/51 tests` trong `Project_Report_BB_Bank_Coding_Final.docx`, `PROJECT_PLAN_BANK_CUSTOMER_CHURN.md` và `reports/05_progress_and_changelog_report.md`.
+
+### Thay đổi 25: Vá 3 Lỗi UI Frontend, Chốt Báo Cáo Word Final & Hoàn Thiện Slide Thuyết Trình 27 Trang (09/12/2026)
+
+* **Thay đổi đã thực hiện:**
+  * Vá 3 lỗi hiển thị thực tế trên giao diện Web: tính tỷ lệ rủi ro động **`26,53%`** tại [batch/page.tsx](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/frontend/src/app/batch/page.tsx), điền đủ cột **`PHÂN KHÚC`** & màu huy hiệu Q1–Q4 tại [strategy/page.tsx](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/frontend/src/app/strategy/page.tsx), và chuyển bản đồ sáng mặc định sang nền **OpenStreetMap (`osm`)** sạch watermark tại [InteractiveRegionMap.tsx](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/frontend/src/components/InteractiveRegionMap.tsx).
+  * Chụp mới 6 ảnh màn hình Web Retina 2x nhúng trực tiếp vào [Project_Report_BB_Bank_Coding_Final.docx](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/Project_Report_BB_Bank_Coding_Final.docx) và gỡ bỏ tệp báo cáo nháp cũ.
+  * Kiểm toán và hoàn thiện 100% bộ slide thuyết trình [Bao_cao_ket_thuc_hoc_phan_MachineLearning.pptx](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/Bao_cao_ket_thuc_hoc_phan_MachineLearning.pptx) (**27 slides** gồm bảng đầy đủ 12 tổ hợp mô hình khớp `/governance`, Slide 15 Ma trận tương quan Pearson & giải thích phi tuyến `NumOfProducts`, biểu đồ SHAP Beeswarm thật, giải thích ngưỡng `T* = 0,45` và Slide 25 minh họa 4 màn hình Web DSS thực tế).
 
 ---
 
@@ -258,3 +265,5 @@ Trong quá trình triển khai thực tế và tối ưu hóa hệ thống theo 
 5. [reports/03_model_evaluation_report.md](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/reports/03_model_evaluation_report.md): Báo cáo Đánh giá Mô hình Học máy, Ablation Study, Tối ưu Ngưỡng $T^*$ & Giải thích SHAP.
 6. [reports/04_business_strategy_playbook.md](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/reports/04_business_strategy_playbook.md): Cẩm nang Chiến lược Giữ chân 4 Quadrants, Next-Best-Action & Mô hình Kinh tế Tiered ROI.
 7. [reports/05_progress_and_changelog_report.md](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/reports/05_progress_and_changelog_report.md): Báo cáo Tiến độ & Nhật ký Thay đổi so với Kế hoạch Dự án (tệp này).
+8. [Project_Report_BB_Bank_Coding_Final.docx](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/Project_Report_BB_Bank_Coding_Final.docx): Báo cáo kết thúc học phần bản chính thức chuẩn QĐ 149/QĐ-ĐHĐA (51 trang A4).
+9. [Bao_cao_ket_thuc_hoc_phan_MachineLearning.pptx](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/Bao_cao_ket_thuc_hoc_phan_MachineLearning.pptx): Bộ Slide thuyết trình bảo vệ kết thúc học phần (27 slides, 16:9).

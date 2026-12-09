@@ -22,7 +22,8 @@ import { TrendingUp, Sliders, ShieldAlert, Gem, Smartphone, Landmark } from "luc
 
 interface QuadrantSummaryRow {
   Quadrant_Code: string;
-  Quadrant_Name: string;
+  Description?: string;
+  Quadrant_Name?: string;
   Customer_Count: number;
   Customer_Pct: string | number;
   Total_Balance_M_EUR: string | number;
@@ -225,15 +226,17 @@ export default function StrategyPage() {
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-medium text-slate-700 dark:text-slate-300">
               {quadrantData.summary.map((q) => (
                 <tr key={q.Quadrant_Code} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                  <td className="p-3 font-bold text-slate-900 dark:text-white">{q.Quadrant_Name}</td>
+                  <td className="p-3 font-bold text-slate-900 dark:text-white">
+                    {q.Description || q.Quadrant_Name || q.Quadrant_Code}
+                  </td>
                   <td className="p-3 font-mono">
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                        q.Quadrant_Code === "Q1"
+                      className={`px-2 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ${
+                        q.Quadrant_Code.startsWith("Q1")
                           ? "bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300"
-                          : q.Quadrant_Code === "Q2"
+                          : q.Quadrant_Code.startsWith("Q2")
                           ? "bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300"
-                          : q.Quadrant_Code === "Q3"
+                          : q.Quadrant_Code.startsWith("Q3")
                           ? "bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-300"
                           : "bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300"
                       }`}

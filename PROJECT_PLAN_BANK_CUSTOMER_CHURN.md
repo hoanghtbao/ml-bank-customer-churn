@@ -94,7 +94,7 @@ flowchart LR
 | **Machine Learning** | `scikit-learn`, `imbalanced-learn` | Pipeline, ColumnTransformer, huấn luyện mô hình, xử lý mất cân bằng |
 | **Mô hình nâng cao** | `xgboost`, `lightgbm` (tùy chọn) | Mô hình Gradient Boosting hiệu năng cao |
 | **Giải thích mô hình** | `shap` / Permutation Importance | Giải thích mô hình toàn cục và cá nhân (ánh xạ lại tên biến qua `get_feature_names_out()`) |
-| **Phần mềm GUI** | `streamlit` | Phần mềm tra cứu, nhập hồ sơ khách hàng, dự đoán rủi ro và tư vấn gói giữ chân |
+| **Phần mềm Web DSS** | `FastAPI`, `Next.js 16` | Hệ thống Web Full-Stack 7 trang (GIS, Dashboard, Tư vấn 1–1, Batch, Chiến lược ROI, Quản trị AI & Đăng nhập) |
 | **Đóng gói & Kiểm thử** | `joblib`, `pytest` | Lưu trữ model pipeline kèm phiên bản thư viện trong `model_metadata.json` và kiểm thử tự động |
 
 ---
@@ -105,7 +105,8 @@ flowchart LR
 Bank_Customer_Churn/
 │
 ├── Project_Source_Code.ipynb                 # Notebook tổng hợp duy nhất chạy trọn 6 giai đoạn (163 cells)
-├── Project_Report_BB_Bank_Coding.docx        # Báo cáo kết thúc học phần chuẩn QĐ 149/QĐ-ĐHĐA (51 trang A4)
+├── Project_Report_BB_Bank_Coding_Final.docx  # Báo cáo kết thúc học phần chuẩn QĐ 149/QĐ-ĐHĐA (51 trang A4)
+├── Bao_cao_ket_thuc_hoc_phan_MachineLearning.pptx # Slide thuyết trình bảo vệ học phần (27 slides, 16:9)
 ├── Customer-Churn-Records.csv                # Tập dữ liệu gốc 10.000 dòng x 18 cột
 ├── run_fullstack.py                          # Trình khởi chạy đồng thời FastAPI (:8000) & Next.js (:3000)
 ├── start_web.bat                             # Lối tắt khởi chạy nhanh trên Windows
@@ -561,10 +562,10 @@ Khắc phục hạn chế của mô hình ROI phẳng (không áp dụng một m
     * Đồng bộ ngưỡng mặc định `threshold=0.45` trong `src/modeling/predict.py`, chuẩn hóa `rm_name` & số `vi-VN` trong `retention_advisor.py`, thêm cache `_get_pipeline()` trong `api/routes/batch.py` và khử sạch lỗi ESLint/TypeScript trên toàn bộ Frontend.
 17. **Tinh Gọn Mục `Packages Import` Đầu Notebook & Phân Bổ Import Theo Từng Giai Đoạn Thực Thi (24/11/2026):**
     * Tách riêng mục `Packages Import` gọn nhẹ ở đầu `Project_Source_Code.ipynb` (`163 cells`) chứa các thư viện chung, và rải các lệnh `from src... import ...` về đúng ô thiết lập của từng Giai đoạn `1`–`6` (đã chạy kiểm chứng lại toàn bộ 163 cells xuyên suốt).
-18. **Biên Soạn Báo Cáo Word Kỹ Thuật Kèm Mã Nguồn (`Project_Report_BB_Bank_Coding.docx`) (24/11/2026):**
+18. **Biên Soạn Báo Cáo Word Kỹ Thuật Kèm Mã Nguồn (`Project_Report_BB_Bank_Coding_Final.docx`) (24/11/2026):**
     * Xuất tệp báo cáo Word chuẩn A4 (Mục lục tự động, 45 ô code Python tô màu cú pháp, toàn bộ bảng số liệu thật và 19 biểu đồ độ phân giải cao).
 19. **Chuẩn Hóa Báo Cáo Word Theo Quyết Định 149/QĐ-ĐHĐA (25/11/2026):**
-    * Chuyển đổi toàn bộ `Project_Report_BB_Bank_Coding.docx` sang chuẩn ĐH Đông Á (**51 trang A4**, lề trái `3,5 cm`, `Times New Roman 13/14 pt`, 4 Chương chuẩn đề mục không dấu chấm cuối, tự động cập nhật `Mục lục` + `Danh mục từ viết tắt` + `Danh sách bảng` + `Danh sách hình`, bảng `3-lines format` số liệu `vi-VN`, công thức đánh số `(2.1)`–`(4.1)`, đánh số trang căn giữa từ `CHƯƠNG 1` và `Tài liệu tham khảo` chuẩn IEEE).
+    * Chuyển đổi toàn bộ `Project_Report_BB_Bank_Coding_Final.docx` sang chuẩn ĐH Đông Á (**51 trang A4**, lề trái `3,5 cm`, `Times New Roman 13/14 pt`, 4 Chương chuẩn đề mục không dấu chấm cuối, tự động cập nhật `Mục lục` + `Danh mục từ viết tắt` + `Danh sách bảng` + `Danh sách hình`, bảng `3-lines format` số liệu `vi-VN`, công thức đánh số `(2.1)`–`(4.1)`, đánh số trang căn giữa từ `CHƯƠNG 1` và `Tài liệu tham khảo` chuẩn IEEE).
 20. **Bổ Sung Cổng Đăng Nhập Nội Bộ Độc Quyền (`bbbank@gmail.com`) & Mở Rộng Kiểm Thử Lên 51 Tests (26/11/2026):**
     * Xây dựng luồng xác thực HMAC-SHA256 + `HttpOnly` Cookie (`api/routes/auth.py`, `frontend/src/proxy.ts`, `frontend/src/lib/auth.ts`, `frontend/src/app/api/auth/{login,session,logout}/route.ts`, `frontend/src/app/login/page.tsx`) kèm nút đăng xuất trên `Sidebar` & `TopNavbar`; chuẩn hóa tên tài khoản vận hành thành **`Ngân hàng BBBank`** và nâng bộ kiểm thử tự động lên **51/51 test cases**.
 21. **Khắc Phục Lỗi Tái Sử Dụng Bản Đồ Leaflet Trên React 19 & Nâng Cấp Thẻ Biểu Đồ 3 Mục Đóng/Mở (27/11/2026):**
@@ -575,5 +576,8 @@ Khắc phục hạn chế của mô hình ROI phẳng (không áp dụng một m
     * Chuyển đổi toàn bộ chú thích trên 33 tệp Python (`src/`, `api/`, `tests/`, `run_fullstack.py` dùng định dạng `#` xanh lá, `0` docstring `"""..."""`), 26 tệp Frontend (`frontend/src/**/*.{ts,tsx,css}`) và `Project_Source_Code.ipynb` sang tiếng Việt kỹ thuật ngân hàng rõ ràng.
 24. **Chuẩn Hóa Kho GitHub Sạch Đóng Gói ZIP Nộp Bài & Đồng Bộ Toàn Bộ Số Liệu Báo Cáo (03/12/2026):**
     * Loại trừ khỏi Git các thư mục/tệp công cụ hỗ trợ AI (`.agents/`, `design-system/`, `frontend/AGENTS.md`, `~$*`, `.streamlit/`), bổ sung đầy đủ `data/interim/` & `data/processed/` vào GitHub để bản ZIP tải về chạy trực tiếp không lỗi, đồng thời đồng bộ 100% số liệu `df_result`, `df_if_values`, `ROC-AUC = 0,8437` và `51/51 tests` trên toàn bộ báo cáo & giao diện Web.
+25. **Vá 3 Lỗi Hiển Thị UI Frontend, Chốt Báo Cáo Word Final & Hoàn Thiện Slide Thuyết Trình 27 Trang (09/12/2026):**
+    * Khắc phục 3 lỗi hiển thị thực tế trên Frontend: tỷ lệ rủi ro động `26,53%` tại `/batch`, điền đủ cột `PHÂN KHÚC` & màu huy hiệu Q1–Q4 tại `/strategy`, và chuyển bản đồ sáng mặc định sang OpenStreetMap (`osm`) sạch không watermark tại `/`.
+    * Chụp mới 6 ảnh Retina 2x từ Web BB Bank nhúng vào `Project_Report_BB_Bank_Coding_Final.docx` (xóa bản nháp cũ), hoàn thiện và kiểm toán 100% bộ slide `Bao_cao_ket_thuc_hoc_phan_MachineLearning.pptx` (27 slides gồm bảng đủ 12 tổ hợp mô hình, biểu đồ Ma trận tương quan + giải thích phi tuyến `NumOfProducts`, SHAP Beeswarm thật và 4 ảnh giao diện Web DSS).
 
 
