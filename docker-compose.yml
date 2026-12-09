@@ -1,0 +1,40 @@
+# Cấu hình Docker Compose khởi chạy trọn bộ BB Bank Churn DSS (FastAPI + Next.js 16) bằng 1 lệnh
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: bbbank-churn-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - BB_BANK_AUTH_EMAIL=bbbank@gmail.com
+      - BB_BANK_AUTH_PASSWORD=bbbank123
+      - BB_BANK_SESSION_SECRET=bb-bank-dss-enterprise-2026-secret
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    container_name: bbbank-churn-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      # Trình duyệt gọi ra cổng 8000 trên máy chủ host; Next.js server gọi nội bộ qua mạng Docker (backend:8000)
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+      - INTERNAL_API_URL=http://backend:8000
+      - BB_BANK_AUTH_EMAIL=bbbank@gmail.com
+      - BB_BANK_SESSION_SECRET=bb-bank-dss-enterprise-2026-secret
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped

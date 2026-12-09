@@ -27,6 +27,9 @@ Bank_Customer_Churn/
 ├── Customer-Churn-Records.csv       # Tập dữ liệu gốc 10.000 dòng x 18 cột
 ├── run_fullstack.py                 # Trình khởi chạy đồng thời FastAPI (:8000) & Next.js (:3000)
 ├── start_web.bat                    # Lối tắt khởi chạy nhanh trên Windows
+├── docker-compose.yml               # Khởi chạy trọn bộ Backend + Frontend bằng 1 lệnh Docker
+├── Dockerfile.backend               # Image Backend FastAPI + Python 3.13 + XGBoost/Scikit-learn
+├── Dockerfile.frontend              # Image Frontend Next.js 16 (Node 22 Alpine, multi-stage)
 ├── api/                             # Backend REST API (FastAPI + Uvicorn)
 │   ├── main.py                      # Điểm vào API & endpoint /health
 │   ├── schemas.py                   # Pydantic request/response schemas (gồm Auth, Predict, ROI, Excel)
@@ -62,25 +65,45 @@ Bank_Customer_Churn/
 
 ## 🚀 Hướng dẫn Cài đặt & Khởi chạy
 
-### 1. Yêu cầu Môi trường
+### Cách 1 (Khuyên dùng): Chạy nhanh bằng Docker — Không cần cài Python/Node/venv
+Yêu cầu: Máy đã cài **Docker Desktop**.
+
+1. **Khởi chạy trọn bộ Hệ thống Web DSS (FastAPI + Next.js 16):**
+```bash
+docker compose up --build
+```
+2. **Chạy bộ 51 kiểm thử tự động trong container Backend (tùy chọn):**
+```bash
+docker compose exec backend python -m pytest -v
+```
+3. **Dừng toàn bộ dịch vụ:**
+```bash
+docker compose down
+```
+
+---
+
+### Cách 2: Chạy trực tiếp trên máy (Python + Node.js)
+
+#### 1. Yêu cầu Môi trường
 * Python 3.10 – 3.13 (Đã kiểm thử trên Python 3.13.2) & Node.js >= 20.
 
-### 2. Cài đặt Thư viện
+#### 2. Cài đặt Thư viện
 ```bash
 pip install -r requirements.txt
 cd frontend && npm install && cd ..
 ```
 
-### 3. Chạy Toàn bộ Quy trình Học máy (1 File Notebook Duy nhất)
+#### 3. Chạy Toàn bộ Quy trình Học máy (1 File Notebook Duy nhất)
 Mở và bấm **"Run All"** trong file **`Project_Source_Code.ipynb`** ngay tại thư mục gốc.
 
-### 4. Kiểm thử Tự động Toàn bộ Dự án
+#### 4. Kiểm thử Tự động Toàn bộ Dự án
 ```bash
 python -m pytest -v
 ```
 *(Gồm **51 test cases** trên 9 tệp test phủ dữ liệu, EDA, Feature Engineering, Modeling, Business Strategy, Xuất Excel OOXML, xác thực đăng nhập và toàn bộ FastAPI REST endpoints).*
 
-### 5. Khởi chạy Hệ thống Full-Stack Web DSS (Next.js 16 + FastAPI)
+#### 5. Khởi chạy Hệ thống Full-Stack Web DSS (Next.js 16 + FastAPI)
 ```bash
 python run_fullstack.py
 ```

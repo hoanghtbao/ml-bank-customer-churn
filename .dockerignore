@@ -1,0 +1,26 @@
+# Loại trừ các tệp không cần đưa vào Docker build context để tăng tốc build
+.git
+.gitignore
+__pycache__
+*.py[cod]
+.pytest_cache
+.ipynb_checkpoints
+.venv
+venv
+env
+
+# Loại trừ thư mục build cục bộ của Frontend (sẽ cài sạch trong container)
+frontend/node_modules
+frontend/.next
+frontend/out
+
+# Loại trừ tài liệu báo cáo và tệp nháp không cần khi chạy dịch vụ Web
+*.docx
+*.pptx
+*.ipynb
+PROJECT_PLAN_BANK_CUSTOMER_CHURN.md
+reports/*.md
+.agents
+AGENTS.md
+design-system
+~$*
