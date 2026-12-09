@@ -22,8 +22,6 @@ Dự án áp dụng khung phân tích 4 cấp độ của **Gartner (Descriptive
 ```text
 Bank_Customer_Churn/
 ├── Project_Source_Code.ipynb        # File Notebook tổng hợp chạy toàn bộ quy trình (163 cells)
-├── Project_Report_BB_Bank_Coding_Final.docx # Báo cáo kết thúc học phần chuẩn QĐ 149/QĐ-ĐHĐA (51 trang A4)
-├── Bao_cao_ket_thuc_hoc_phan_MachineLearning.pptx # Slide thuyết trình bảo vệ học phần (27 slides, 16:9)
 ├── Customer-Churn-Records.csv       # Tập dữ liệu gốc 10.000 dòng x 18 cột
 ├── run_fullstack.py                 # Trình khởi chạy đồng thời FastAPI (:8000) & Next.js (:3000)
 ├── start_web.bat                    # Lối tắt khởi chạy nhanh trên Windows

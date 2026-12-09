@@ -63,5 +63,9 @@ design-system/
 PROJECT_PLAN_BANK_CUSTOMER_CHURN.md
 reports/*.md
 
+# Tài liệu báo cáo và slide nộp riêng (không đẩy lên Git mã nguồn)
+*.docx
+*.pptx
+
 # Tệp khóa tạm của Microsoft Office (Word/Excel/PowerPoint)
 ~$*
