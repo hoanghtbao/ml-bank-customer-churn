@@ -51,9 +51,9 @@ Bank_Customer_Churn/
 │   ├── modeling/                    # train.py, evaluate.py, predict.py, shap_explain.py
 │   └── business/                    # segmentation.py (Q1-Q4), retention_advisor.py (ROI/RM), excel_exporter.py (.xlsx)
 ├── models/                          # churn_early_warning_pipeline.joblib & model_metadata.json
-├── reports/                         # 5 Báo cáo chuyên sâu (01..05.md) & 18 biểu đồ phân tích (figures/)
+├── reports/
+│   └── figures/                     # Bộ 18 biểu đồ phân tích độ phân giải cao (fig_01..fig_18.png)
 ├── tests/                           # 9 tệp kiểm thử tự động pytest (51 test cases: ML, API, Auth & Excel Export)
-├── PROJECT_PLAN_BANK_CUSTOMER_CHURN.md # Kế hoạch tổng thể & Kiến trúc hệ thống
 ├── requirements.txt                 # Danh mục thư viện Python chuẩn
 └── README.md                        # Tài liệu hướng dẫn tổng quan
 ```
@@ -104,9 +104,9 @@ Sau khi khởi chạy thành công:
 ## 📋 Bảng Tiến độ Hoàn thành Các Giai đoạn
 - [x] **Giai đoạn 0:** Khởi tạo dự án, thiết lập quản trị dữ liệu & môi trường.
 - [x] **Giai đoạn 1:** Business Understanding & Data Audit (Kiểm toán 18 thuộc tính).
-- [x] **Giai đoạn 2:** Technical Data Cleansing & Validation trước EDA ([01_data_quality_audit_report.md](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/reports/01_data_quality_audit_report.md)).
-- [x] **Giai đoạn 3:** EDA Chuẩn Ngân hàng — Đơn biến, Nhị biến + Kiểm định, WOE/IV, Đa biến + VIF ([02_eda_diagnostic_report.md](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/reports/02_eda_diagnostic_report.md)).
-- [x] **Giai đoạn 4:** Domain Feature Engineering (6 đặc trưng mới) & Chia 3 tập `Train / Val / Test` (`7.000 / 1.500 / 1.500`).
-- [x] **Giai đoạn 5:** Predictive Modeling (`XGBoost + StandardScaler`), Ablation Studies (4 kịch bản, loại `Complain` chống Target Leakage), Threshold Tuning (`T* = 0,45`), Test Holdout Accuracy `84,67%` & ROC-AUC `0,8437` (`95% CI: [0,8179; 0,8693]`), Decile 1 Lift `3,97x` & SHAP ([03_model_evaluation_report.md](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/reports/03_model_evaluation_report.md)).
-- [x] **Giai đoạn 6:** Prescriptive Analytics — Phân khúc `Value × Risk`, Next-Best-Action, Kịch bản RM & Tiered ROI (Lợi nhuận ròng `3,54 triệu EUR`, ROI `1.164,96%`, [04_business_strategy_playbook.md](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/reports/04_business_strategy_playbook.md)).
+- [x] **Giai đoạn 2:** Technical Data Cleansing & Validation trước EDA.
+- [x] **Giai đoạn 3:** EDA Chuẩn Ngân hàng — Đơn biến, Nhị biến + Kiểm định, WOE/IV, Ma trận tương quan & Đa biến + VIF.
+- [x] **Giai đoạn 4:** Domain Feature Engineering (7 đặc trưng mới, lọc còn 19 đầu vào sạch) & Chia 3 tập `Train / Val / Test` (`7.000 / 1.500 / 1.500`).
+- [x] **Giai đoạn 5:** Predictive Modeling (`XGBoost + StandardScaler`), Ablation Studies (4 kịch bản, loại `Complain` chống Target Leakage), Threshold Tuning (`T* = 0,45`), Test Holdout Accuracy `84,67%` & ROC-AUC `0,8437` (`95% CI: [0,8179; 0,8693]`), Decile 1 Lift `3,97x` & SHAP.
+- [x] **Giai đoạn 6:** Prescriptive Analytics — Phân khúc `Value × Risk`, Next-Best-Action, Kịch bản RM & Tiered ROI (Lợi nhuận ròng `3,54 triệu EUR`, ROI `1.164,96%`).
 - [x] **Giai đoạn 7:** Nâng cấp kiến trúc Full-Stack **Next.js 16 + FastAPI**, chuẩn hóa thương hiệu **`BB Bank`**, áp dụng **UI/UX Pro Max** (Light/Dark Mode đồng bộ, tìm kiếm `Ctrl+K`, định dạng số `vi-VN`) và hoàn thiện bộ báo cáo tiến độ ([05_progress_and_changelog_report.md](file:///D:/Machine_Learning_UDA/Bank_Customer_Churn/reports/05_progress_and_changelog_report.md)).
